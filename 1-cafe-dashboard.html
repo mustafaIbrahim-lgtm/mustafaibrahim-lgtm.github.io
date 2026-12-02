@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>داشبورد كافيه | عينة من استديو ديشا</title>
+<meta name="description" content="عينة داشبورد متابعة كافيه: مبيعات اليوم والطلبات والموردين والمخزون. بيانات تجريبية من استديو ديشا.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap');
+:root{--bg:#f4efe9;--card:#fff;--ink:#2b1d16;--mut:#8a766a;--brand:#7a2e3a;--brand2:#c9893f;--ok:#2e8b57;--warn:#d98a00;--bad:#c0392b;--line:#eadfd5}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo','Noto Kufi Arabic',sans-serif;background:var(--bg);color:var(--ink);padding:18px;max-width:1100px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+h1{font-size:26px;font-weight:900;color:var(--brand)}
+.tag{background:var(--brand);color:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600}
+.sub{color:var(--mut);font-size:14px}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(4,1fr)}
+.two{grid-template-columns:1.4fr 1fr;margin-top:14px}
+.card{background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--line);box-shadow:0 2px 0 rgba(122,46,58,.04)}
+.kpi .l{color:var(--mut);font-size:14px;font-weight:600}
+.kpi .v{font-size:34px;font-weight:900;margin-top:4px}
+.kpi .d{font-size:13px;font-weight:600;margin-top:2px}
+.up{color:var(--ok)}.down{color:var(--bad)}
+h2{font-size:18px;font-weight:800;margin-bottom:12px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:170px;padding-top:8px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mut)}
+.bar i{display:block;width:100%;border-radius:8px 8px 0 0;background:linear-gradient(var(--brand2),var(--brand));min-height:2px}
+.bar b{font-size:11px;color:var(--ink);margin-bottom:3px}
+.item{display:flex;align-items:center;gap:10px;margin-bottom:11px;font-size:15px;font-weight:600}
+.item .n{width:110px}
+.item .t{flex:1;height:12px;background:#f1e8df;border-radius:99px;overflow:hidden}
+.item .t i{display:block;height:100%;background:var(--brand2);border-radius:99px}
+.item .c{width:34px;text-align:left;color:var(--mut);font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--mut);font-weight:600;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+td{padding:9px 4px;border-bottom:1px solid var(--line);font-weight:600}
+.b{border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800;display:inline-block}
+.b.ok{background:#e3f4ea;color:var(--ok)}.b.wait{background:#fff1d6;color:var(--warn)}.b.new{background:#e8e3f7;color:#5b45b0}.b.bad{background:#fbe3e0;color:var(--bad)}
+.stock .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:15px;font-weight:600}
+.meter{width:90px;height:10px;background:#f1e8df;border-radius:99px;overflow:hidden;margin-inline:10px}
+.meter i{display:block;height:100%}
+.alert{background:#fbe3e0;color:var(--bad);border-radius:12px;padding:9px 12px;font-weight:800;font-size:14px;margin-bottom:12px}
+footer{margin-top:18px;text-align:center;color:var(--mut);font-size:13px}
+footer a{color:var(--brand);font-weight:800;text-decoration:none}
+@media(max-width:800px){.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>☕ كافيه الواحة</h1><div class="sub">لوحة متابعة اليوم · عينة تجريبية</div></div>
+ <span class="tag">بيانات تجريبية وهمية</span>
+</header>
+
+<section class="grid kpis">
+ <div class="card kpi"><div class="l">مبيعات اليوم</div><div class="v"><span data-n="8450">0</span> <small style="font-size:16px">ج</small></div><div class="d up">▲ 12% عن امبارح</div></div>
+ <div class="card kpi"><div class="l">عدد الطلبات</div><div class="v"><span data-n="136">0</span></div><div class="d up">▲ 9 طلبات</div></div>
+ <div class="card kpi"><div class="l">متوسط الفاتورة</div><div class="v"><span data-n="62">0</span> <small style="font-size:16px">ج</small></div><div class="d down">▼ 3 ج</div></div>
+ <div class="card kpi"><div class="l">صافي تقريبي</div><div class="v"><span data-n="2870">0</span> <small style="font-size:16px">ج</small></div><div class="d up">▲ 6%</div></div>
+</section>
+
+<section class="grid two">
+ <div class="card"><h2>المبيعات حسب الساعة</h2><div class="bars" id="bars"></div></div>
+ <div class="card"><h2>الأكتر مبيعًا اليوم</h2><div id="items"></div></div>
+</section>
+
+<section class="grid two">
+ <div class="card"><h2>آخر الطلبات</h2>
+  <table><thead><tr><th>رقم</th><th>الطلب</th><th>الطاولة</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>
+   <tr><td>#1041</td><td>2 لاتيه + تشيز كيك</td><td>4</td><td>185 ج</td><td><span class="b new">جديد</span></td></tr>
+   <tr><td>#1040</td><td>شيشة + شاي</td><td>9</td><td>120 ج</td><td><span class="b wait">قيد التحضير</span></td></tr>
+   <tr><td>#1039</td><td>وافل فواكه + قهوة</td><td>2</td><td>140 ج</td><td><span class="b ok">اتسلّم</span></td></tr>
+   <tr><td>#1038</td><td>3 كابتشينو</td><td>6</td><td>165 ج</td><td><span class="b ok">اتسلّم</span></td></tr>
+   <tr><td>#1037</td><td>عصير مانجو + بان كيك</td><td>1</td><td>110 ج</td><td><span class="b ok">اتسلّم</span></td></tr>
+   <tr><td>#1036</td><td>2 اسبريسو</td><td>تيك اواي</td><td>70 ج</td><td><span class="b bad">اتلغى</span></td></tr>
+  </tbody></table></div>
+ <div class="card stock"><h2>المخزون والموردين</h2>
+  <div class="alert">⚠ البن هيخلص خلال يومين: اطلب من المورد</div>
+  <div class="row"><span>بن برازيلي</span><span class="meter"><i style="width:18%;background:var(--bad)"></i></span><b>3 كجم</b></div>
+  <div class="row"><span>لبن</span><span class="meter"><i style="width:55%;background:var(--warn)"></i></span><b>22 لتر</b></div>
+  <div class="row"><span>سكر</span><span class="meter"><i style="width:80%;background:var(--ok)"></i></span><b>16 كجم</b></div>
+  <div class="row"><span>كوبايات ورق</span><span class="meter"><i style="width:40%;background:var(--warn)"></i></span><b>300</b></div>
+  <h2 style="margin-top:16px">طلبات الموردين</h2>
+  <div class="row"><span>مورد البن</span><span class="b wait">في الطريق</span></div>
+  <div class="row"><span>مورد الألبان</span><span class="b ok">وصل</span></div>
+  <div class="row"><span>مورد الحلويات</span><span class="b new">طلب جديد</span></div>
+ </div>
+</section>
+
+<footer>عينة تجريبية من <b>استديو ديشا</b> · داشبورد زي ده لكافيهك أو محلك بأدوات مجانية · <a href="https://wa.me/201065732515">واتساب 01065732515</a></footer>
+
+<script>
+const hours=[['10',4],['12',9],['2',14],['4',18],['6',26],['8',31],['10',22],['12',12]];
+const items=[['لاتيه',48],['كابتشينو',39],['وافل',31],['شاي',27],['تشيز كيك',22]];
+const bars=document.getElementById('bars'),itemsEl=document.getElementById('items');
+const mx=Math.max(...hours.map(h=>h[1]));
+bars.innerHTML=hours.map(h=>`<div class="bar"><b data-h="${h[1]}">0</b><i data-bh="${h[1]/mx}"></i>${h[0]}</div>`).join('');
+itemsEl.innerHTML=items.map(x=>`<div class="item"><span class="n">${x[0]}</span><span class="t"><i data-w="${x[1]/48}" style="width:0"></i></span><span class="c" data-c="${x[1]}">0</span></div>`).join('');
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+window.setProgress=function(p){
+ p=Math.max(0,Math.min(1,p));const e=1-Math.pow(1-p,3);
+ document.querySelectorAll('[data-n]').forEach(s=>s.textContent=fmt(+s.dataset.n*e));
+ document.querySelectorAll('[data-bh]').forEach(i=>i.style.height=(+i.dataset.bh*100*e)+'%');
+ document.querySelectorAll('[data-h]').forEach(b=>b.textContent=Math.round(+b.dataset.h*e));
+ document.querySelectorAll('[data-w]').forEach(i=>i.style.width=(+i.dataset.w*100*e)+'%');
+ document.querySelectorAll('[data-c]').forEach(c=>c.textContent=Math.round(+c.dataset.c*e));
+};
+if(!/[?&]still/.test(location.search)){let s=null;(function f(t){if(!s)s=t;const p=(t-s)/1400;setProgress(p);if(p<1)requestAnimationFrame(f)})(0);requestAnimationFrame(function f(t){if(!s)s=t;const p=(t-s)/1400;setProgress(p);if(p<1)requestAnimationFrame(f)})}
+else setProgress(1);
+</script>
+</body></html>
