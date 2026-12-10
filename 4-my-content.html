@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1E5B45">
+<title>محتواي · كورس صناعة المحتوى بالأرقام</title>
+<meta name="robots" content="noindex">
+<style>
+  *{box-sizing:border-box}
+  body{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;background:#FBF7EF;color:#1F2A24;margin:0;line-height:1.9;-webkit-text-size-adjust:100%}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 18px 56px}
+  a{color:#1E5B45}
+  h1{font-size:30px;line-height:1.35;margin:0 0 10px;color:#143D2E}
+  h2{font-size:22px;margin:0 0 10px;color:#1E5B45}
+  h3{font-size:18px;margin:0 0 8px;color:#1E5B45}
+  p{margin:0 0 12px}
+  .lead{color:#3A443D;font-size:17px}
+  .card{background:#fff;border:1px solid #E4E0D5;border-radius:12px;padding:18px;margin:0 0 16px}
+  .price{font-size:34px;color:#1E5B45;font-weight:800;line-height:1.2}
+  .muted{color:#6B7268;font-size:14px}
+  .btn{display:block;text-align:center;background:#25D366;color:#fff;text-decoration:none;font-size:18px;font-weight:800;padding:16px;border-radius:10px;margin-top:14px}
+  .btn.alt{background:#1E5B45}
+  .btn.ghost{background:#fff;color:#1E5B45;border:2px solid #1E5B45}
+  .num{direction:ltr;display:inline-block;font-weight:800;font-size:22px;letter-spacing:1px;unicode-bidi:embed}
+  .box{background:#E4EFE7;border-right:4px solid #1E5B45;padding:12px 14px;border-radius:8px;margin:14px 0}
+  ul{padding-right:20px;margin:0 0 8px}
+  li{margin-bottom:9px}
+  ol{padding-right:20px;margin:0 0 8px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#6B7268;margin-bottom:14px}
+  .topbar a{font-weight:700;text-decoration:none}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+  .stat{background:#fff;border:1px solid #E4E0D5;border-radius:10px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:22px;color:#1E5B45}
+  .stat span{font-size:13px;color:#6B7268}
+  .faq p{margin:0 0 10px}
+  .faq b{color:#143D2E}
+  .foot{text-align:center;color:#6B7268;font-size:13px;margin-top:26px}
+  @media(max-width:420px){h1{font-size:25px}.price{font-size:30px}}
+
+  .field{width:100%;font-family:inherit;font-size:19px;padding:15px 14px;border:2px solid #E4E0D5;border-radius:10px;background:#fff;color:#1F2A24;text-align:center;letter-spacing:1px;direction:ltr}
+  .field:focus{outline:none;border-color:#1E5B45}
+  .err{background:#FDECEA;border-right:4px solid #C0392B;color:#8E2A20;padding:10px 12px;border-radius:8px;margin-top:12px;font-size:15px;display:none}
+  .ok{display:none}
+  .ok .link{display:block;background:#E4EFE7;border:1px solid #C9DED0;border-radius:10px;padding:14px;margin:0 0 10px;text-decoration:none}
+  .ok .link b{color:#143D2E;font-size:17px}
+  .ok .link span{display:block;color:#4A554C;font-size:14px}
+  button.go{width:100%;font-family:inherit;font-size:18px;font-weight:800;color:#fff;background:#1E5B45;border:0;border-radius:10px;padding:16px;margin-top:12px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <span>ستوديو ديشا</span>
+    <a href="course.html">صفحة الكورس ←</a>
+  </div>
+
+  <h1>محتواي</h1>
+  <p class="lead">اكتب الكود اللي وصلك على واتساب بعد التحويل، والكورس هيفتح على طول.</p>
+
+  <div class="card" id="gate">
+    <label for="code" style="display:block;font-weight:700;margin-bottom:8px">كود التفعيل</label>
+    <input class="field" id="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DISH-XXXX-XXXX">
+    <button class="go" id="go">افتح الكورس</button>
+    <div class="err" id="err">الكود مش مظبوط. راجع الكود اللي وصلك على واتساب، أو ابعت لنا.</div>
+    <p class="muted" style="margin-top:12px">الكود ليك انت لوحدك. لو مش لاقيه أو مش شغال، ابعت على واتساب وهنظبطه.</p>
+  </div>
+
+  <div class="card ok" id="content">
+    <h2>أهلاً بيك في الكورس</h2>
+    <p class="lead">الكورس مفتوح على الجهاز ده. ابدأ بالوحدة الأولى، وامشي بالترتيب.</p>
+    <a class="link" href="https://files.instinct.com/ibq8o5i15tk4" target="_blank" rel="noopener">
+      <b>الكورس كامل · ٣٤ درس في ٨ وحدات</b>
+      <span>السلايدات والشرح مكتوب درس ورا درس، بترتيب المشاهدة.</span>
+    </a>
+    <a class="link" href="https://files.instinct.com/onu8b231f2hy" target="_blank" rel="noopener">
+      <b>باكج القوالب والملفات</b>
+      <span>٣ قوالب Word، جدول النشر الشهري، ٥٠ فكرة محتوى، وملفات القواعد.</span>
+    </a>
+    <div class="box">
+      <b>نصيحة تبدأ بيها:</b> افتح جدول النشر الأول، حدد ٦ ريلز للنهاردة، وبعدها ارجع للوحدة الأولى.
+    </div>
+    <p class="muted">الوصول ليك انت لوحدك. متبعتش الكود أو اللينكات لحد تاني.</p>
+    <a class="btn ghost" href="course.html">رجوع لصفحة الكورس</a>
+  </div>
+
+  <div class="foot">
+    ستوديو ديشا · لو محتاج مساعدة: <a href="https://wa.me/201027929975?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D9%83%D9%88%D8%B1%D8%B3%20%D8%B5%D9%86%D8%A7%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D8%AD%D8%AA%D9%88%D9%89%20%D8%A8%D8%A7%D9%84%D8%A3%D8%B1%D9%82%D8%A7%D9%85.">واتساب</a>
+  </div>
+
+</div>
+<script>
+  var CODES = [
+    "DISH-UHPM-T3J4",
+    "DISH-5BR5-NQ23",
+    "DISH-QF4H-LYDF",
+    "DISH-B9ZV-DXPM",
+    "DISH-CC8Q-KKFP",
+    "DISH-T6D4-GV8E",
+    "DISH-287H-VQ3P",
+    "DISH-8YVS-JG82",
+    "DISH-RW7V-35NE",
+    "DISH-6X9L-7K7J",
+    "DISH-8JDK-VKA8",
+    "DISH-9NHN-9NUY",
+    "DISH-Z44Y-AXEM",
+    "DISH-S6PH-S5SN",
+    "DISH-9MS3-G3G5",
+    "DISH-FH8Q-M3JC",
+    "DISH-F8DY-MB5A",
+    "DISH-J9BY-BXRJ",
+    "DISH-XYSX-72U4",
+    "DISH-Z7UG-S63Y"
+  ];
+  var KEY = "disha_course_unlocked";
+  var input = document.getElementById("code");
+  var err = document.getElementById("err");
+  var gate = document.getElementById("gate");
+  var content = document.getElementById("content");
+
+  function norm(s) {
+    return (s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  }
+  function openCourse() {
+    gate.style.display = "none";
+    content.style.display = "block";
+  }
+  function tryCode() {
+    var v = norm(input.value);
+    if (!v) { err.style.display = "block"; return; }
+    for (var i = 0; i < CODES.length; i++) {
+      if (norm(CODES[i]) === v) {
+        try { localStorage.setItem(KEY, CODES[i]); } catch (e) {}
+        err.style.display = "none";
+        openCourse();
+        return;
+      }
+    }
+    err.style.display = "block";
+  }
+  document.getElementById("go").addEventListener("click", tryCode);
+  input.addEventListener("keydown", function (e) { if (e.key === "Enter") tryCode(); });
+  try {
+    if (localStorage.getItem(KEY)) openCourse();
+  } catch (e) {}
+</script>
+</body>
+</html>
