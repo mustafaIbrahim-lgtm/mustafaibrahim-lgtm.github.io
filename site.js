@@ -21,7 +21,7 @@
   if (nav && !nav.querySelector('a[href="academy.html"]')) {
     var nl = document.createElement('a');
     nl.href = 'academy.html';
-    nl.textContent = 'الكورسات';
+    nl.textContent = 'الحصص';
     nav.insertBefore(nl, nav.firstChild);
   }
   var fl = document.querySelector('.foot-links');
