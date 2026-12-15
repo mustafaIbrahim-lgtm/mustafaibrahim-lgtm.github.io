@@ -4,7 +4,7 @@
 body{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;background:var(--cream);color:var(--ink);
 margin:0;line-height:1.85;-webkit-text-size-adjust:100%}
 a{color:var(--green)}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 .wrap{max-width:980px;margin:0 auto;padding:0 18px}
 .top{background:var(--navy);color:#fff;padding:14px 0}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px}
@@ -66,7 +66,7 @@ form input:focus,form select:focus{outline:none;border-color:var(--navy)}
 .hint{font-size:13px;color:var(--muted);margin-top:6px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .pcard{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.pcard img{width:100%}
+.pcard img{width:100%;height:auto;display:block}
 .pcard .b{padding:16px 18px 20px;display:flex;flex-direction:column;flex:1}
 .pcard h3{margin:0 0 4px;font-size:19px}
 .pcard .g{color:var(--muted);font-size:14px;margin-bottom:10px}
