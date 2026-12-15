@@ -31,6 +31,7 @@ font-weight:800;padding:15px 26px;border-radius:12px;border:0;cursor:pointer;fon
 .hero .lead{color:#D7E0EE}
 .hero .grid{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
 .hero .cover{border-radius:16px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16);max-width:420px;margin:0 auto}
+.hero .cover img{width:100%;height:auto;display:block}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
 .chips span{font-size:14px;font-weight:700;padding:7px 14px;border-radius:9px;color:#E6ECF6;
 background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22)}
