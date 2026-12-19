@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1E5B45">
+<title>الطريقة الكاملة: من برومبت واحد لفيديو جاهز · ستوديو ديشا</title>
+<meta name="description" content="البرومبت اللي كتبته في ٣٠ نوفمبر كان ٧٨٦ حرف، ورجع منه فيديو جاهز في ١٤ دقيقة. الطريقة كاملة: البرومبت بالحرف، إزاي بقى سكريبت، وإزاي السكريبت بقى فيديو.">
+<link rel="canonical" href="https://mustafaibrahim-lgtm.github.io/method.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="من برومبت واحد لفيديو جاهز · ستوديو ديشا">
+<meta property="og:description" content="٧٨٦ حرف رجعوا فيديو جاهز في ١٤ دقيقة. الطريقة كاملة خطوة خطوة.">
+<style>
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;background:#FBF7EF;color:#1F2A24;margin:0;line-height:1.9;padding-bottom:86px}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 18px 40px}
+  a{color:#1E5B45}
+  h1{font-size:30px;line-height:1.4;margin:0 0 12px;color:#143D2E}
+  h2{font-size:22px;line-height:1.5;margin:0 0 6px;color:#1E5B45}
+  h3{font-size:18px;margin:0 0 6px;color:#143D2E}
+  p{margin:0 0 12px}
+  .lead{color:#3A443D;font-size:17px}
+  .card{background:#fff;border:1px solid #E4E0D5;border-radius:12px;padding:18px;margin:0 0 16px}
+  .muted{color:#6B7268;font-size:14px}
+  .btn{display:block;text-align:center;background:#25D366;color:#fff;text-decoration:none;font-size:18px;font-weight:800;padding:15px;border-radius:10px;margin-top:12px;line-height:1.5}
+  .btn.alt{background:#1E5B45}
+  .btn.ghost{background:#fff;color:#1E5B45;border:2px solid #1E5B45}
+  .btn small{display:block;font-size:13px;font-weight:600;opacity:.9}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:#6B7268;margin-bottom:16px}
+  .topbar a{font-weight:700;text-decoration:none}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+  .stat{background:#fff;border:1px solid #E4E0D5;border-radius:10px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:21px;color:#1E5B45;line-height:1.4}
+  .stat span{font-size:13px;color:#6B7268}
+  section{margin:34px 0 0}
+  .kick{display:inline-block;background:#E4EFE7;color:#1E5B45;font-size:13px;font-weight:700;padding:4px 10px;border-radius:20px;margin-bottom:8px}
+  .prompt{background:#143D2E;color:#F3EFE4;border-radius:12px;padding:18px 16px;font-size:16px;line-height:2.05;margin:12px 0 10px;white-space:pre-wrap;word-break:break-word}
+  .prompt::first-line{font-weight:700}
+  .copy{display:inline-block;background:#0E8C86;color:#fff;border:0;font-family:inherit;font-size:15px;font-weight:700;padding:10px 16px;border-radius:8px;cursor:pointer}
+  .copy:active{opacity:.8}
+  ol.steps{list-style:none;padding:0;margin:14px 0 0;counter-reset:s}
+  ol.steps>li{position:relative;background:#fff;border:1px solid #E4E0D5;border-radius:12px;padding:14px 58px 14px 16px;margin:0 0 12px}
+  ol.steps>li::before{counter-increment:s;content:counter(s, arabic-indic);position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:50%;background:#0E8C86;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center}
+  ol.steps>li b{display:block;color:#143D2E;font-size:17px;margin-bottom:2px}
+  .box{background:#E4EFE7;border-right:4px solid #1E5B45;padding:12px 14px;border-radius:8px;margin:14px 0}
+  .box p:last-child{margin:0}
+  .shape{background:#fff;border:1px dashed #B9C6BC;border-radius:10px;padding:14px;margin:12px 0;font-size:15.5px;line-height:2}
+  .shape b{color:#1E5B45}
+  .ex{background:#fff;border:1px solid #E4E0D5;border-radius:12px;padding:16px;margin:0 0 12px}
+  .ex b{color:#143D2E;font-size:17px}
+  .ex .n{display:block;color:#0E8C86;font-weight:800;margin:6px 0}
+  ul{padding-right:20px;margin:0 0 8px}
+  li{margin-bottom:9px}
+  .faq p{margin:0 0 10px}
+  .faq b{color:#143D2E}
+  .foot{text-align:center;color:#6B7268;font-size:13px;margin-top:28px}
+  .bar{position:fixed;right:0;left:0;bottom:0;background:#fff;border-top:1px solid #E4E0D5;padding:8px 12px;display:flex;gap:8px;z-index:9}
+  .bar a{flex:1;margin:0;font-size:16px;padding:12px}
+  .bar .btn.ghost{flex:0 0 40%}
+  @media(max-width:420px){h1{font-size:25px}.prompt{font-size:15px}.bar a{font-size:15px}}
+  @media print{.bar{display:none}body{padding-bottom:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <span>ستوديو ديشا</span>
+    <a href="course.html">كورس صناعة المحتوى ←</a>
+  </div>
+
+  <h1>من برومبت واحد… لفيديو جاهز</h1>
+  <p class="lead">البرومبت اللي كتبته في ٣٠ نوفمبر كان <b>٧٨٦ حرف</b>، ورجع منه <b>فيديو جاهز في ١٤ دقيقة</b>. في الصفحة دي فكّكته سطر سطر: إيه اللي خلاه يشتغل، إزاي بقى سكريبت، وإزاي السكريبت بقى فيديو.</p>
+
+  <div class="stats">
+    <div class="stat"><b>٧٨٦</b><span>حرف في البرومبت</span></div>
+    <div class="stat"><b>١٤ دقيقة</b><span>من البرومبت للفيديو</span></div>
+    <div class="stat"><b>٢٫٤ مليون</b><span>مشاهدة في ٢٨ يوم</span></div>
+    <div class="stat"><b>٣٤</b><span>درس فيديو اتنتجوا بنفس الطريقة</span></div>
+  </div>
+
+  <a class="btn" href="https://wa.me/201065732515?text=%D8%B9%D8%A7%D9%8A%D8%B2+%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82%D8%A9+%D9%83%D8%A7%D9%85%D9%84%D8%A9" data-ev="wa">خد الملف كامل على واتساب<small>البرومبت + قالب السكريبت + ٦ خطوات الفيديو · مجانًا</small></a>
+  <a class="btn ghost" href="course.html" data-ev="course">الكورس الكامل · ٥٩٩ جنيه</a>
+
+  <section>
+    <span class="kick">الخطوة صفر</span>
+    <h2>البرومبت بالحرف</h2>
+    <p class="muted">ده نص الرسالة اللي بعتها ٣٠ نوفمبر ٢٠٢٦، من غير تعديل ولا تصليح. ٧٨٦ حرف.</p>
+    <div class="prompt" id="p">دلوقتي المرحله الاصعب انك تبني فيديو هيتنشر علي صفحتي الشخصية مصطفى ابراهيم علي فيس بوك و تيك توك مصطفى ابراهيم أنا اللي هنشرهم تحط فيها كل انجازاتك و المهام اللي طلبتها منك و نفذتها و عملت كام. فيديو محتوي و عملت كام قناة يوتيوب و قدمت ليا اي  و صناعة كام دقيقة محتوي و عملت كام طلب لعميل أن وجد و عملت كام سيرة ذاتية و نشرت علي كام منصة و دور في لينكدان وتعديل البروفايل و مدة استخدامي ليك و دورك معايا و الارقام و الاحصائيات بتاعت الايام دي ومن غير ما تذكر اسم قناة التيك توك استخدم كل الكريديت اليومية لإنشاء الفيديو بواسطة جوجل فلو اومينيي فلاش دا لو احتجت له ولا تعمل فيديو من اسكرين المحادثة  يعني أنك بتاخد مني الطلب و ازاي انت بتنفذه بشرح سواء صور أو فيديو طبعا شامل الفويس اوفر احترافي 
+ايقونات و كابشن تظهر اسمي تستخدم قالب قوي للفيديو من قوالب تيك توك عايز الفيديو دا يشرفني</div>
+    <button class="copy" id="copy" data-ev="copy">انسخ البرومبت</button>
+
+    <h3 style="margin-top:22px">ليه البرومبت ده شغال؟</h3>
+    <ul>
+      <li><b>النتيجة مكتوبة الأول:</b> «فيديو هيتنشر على صفحتي الشخصية… عايز الفيديو دا يشرفني». حدّدت الشكل النهائي قبل أي خطوة، فمفيش لف ودوران.</li>
+      <li><b>الأرقام اللي عايزها:</b> إنجازات، قنوات، دقايق محتوى، طلبات عملاء، سير ذاتية، منصات، ومدة الاستخدام. كل رقم من دول بقى مشهد في الفيديو.</li>
+      <li><b>الشكل:</b> قالب قوي، أيقونات، كابشن باسمك، فويس أوفر احترافي، واستخدام كريديت جوجل فلو. حدّدت الشكل مش سبتني أخمّن.</li>
+      <li><b>الممنوع:</b> «من غير ما تذكر اسم قناة التيك توك». القيد الصريح بيوفر مراجعة كاملة بعد الشغل.</li>
+    </ul>
+    <div class="box"><p>الخلاصة: البرومبت مش أوامر تنفيذ، البرومبت <b>وصف للنتيجة</b>. النتيجة + الأرقام + الشكل + الممنوع. أربع حاجات بس.</p></div>
+  </section>
+
+  <section>
+    <span class="kick">الخطوة ١</span>
+    <h2>إزاي البرومبت بقى سكريبت</h2>
+    <p class="lead">البرومبت بيوصف الفيديو من بره. السكريبت هو أول ترجمة ليه من جوه: كلام بيتقال بالترتيب.</p>
+    <ol class="steps">
+      <li><b>طلّع النتيجة في سطر واحد</b> الفيديو ده هيقول إيه للناس اللي واقفة تسمع؟ سطر واحد بس، وده اللي بيتحول لهوك.</li>
+      <li><b>اكتب الهوك الأول</b> أول ثانيتين فيهم رقم وخسارة. الهوك هو الفيديو كله في جملة: «٧٨٦ حرف… رجعوا فيديو في ١٤ دقيقة».</li>
+      <li><b>كل رقم = مشهد</b> كل رقم في البرومبت بياخد مشهد واحد وجملة واحدة تتقال. مفيش رقم بيمشي على الشاشة من غير ما الكلام يشرحه.</li>
+      <li><b>اكتب الممنوعات جوه السكريبت</b> القيود (اسم متذكرش، رقم متحطش، قالب متتكررش) بتتكتب في السكريبت نفسه، مش في دماغك وانت بتراجع.</li>
+    </ol>
+    <div class="shape">
+      <b>شكل السكريبت اللي بيطلع من البرومبت:</b><br>
+      سطر ١: الهوك: رقم + خسارة أو تباين.<br>
+      سطر ٢: من أنا / إيه الحكاية، في جملة.<br>
+      سطر ٣ لـ٧: فكرة واحدة في كل سطر، وكل سطر ليه مشهد.<br>
+      سطر ٨: النهاية: اللي عايزه من المشاهد (اكتب، ابعت، جرّب).<br>
+      <span class="muted">القاعدة: جملة واحدة لكل سطر. لو السطر طويل، اتقسم مش بيتقال أسرع.</span>
+    </div>
+  </section>
+
+  <section>
+    <span class="kick">الخطوة ٢</span>
+    <h2>إزاي السكريبت بقى فيديو</h2>
+    <ol class="steps">
+      <li><b>المشاهد</b> صورة أو لقطة لكل سطر. الحركة أهم من الصورة الجامدة، وأي أداة مجانية تكفي في الأول.</li>
+      <li><b>الصوت</b> تعليق صوتي واضح بلهجة مصرية. الصوت الوحش بيضيّع أحسن سكريبت.</li>
+      <li><b>الكابشن المتزامن</b> الكلمة بتتلوّن وهي بتتقال، والتوقيت جاي من السكريبت نفسه مش من تفريغ تلقائي.</li>
+      <li><b>التجميع</b> مقاس ٩:١٦، قص السكتات الطويلة، والصوت متظبط على مستوى واحد ثابت.</li>
+      <li><b>الفحص قبل النشر</b> بص على أول كادر، وكادر من النص، وآخر كادر. العيوب بتتكشف في الكادرات مش في الوصف.</li>
+      <li><b>النشر</b> كابشن فيه هوك وكلمات الناس بتدور بيها، وهاشتاجات من نفس الموضوع.</li>
+    </ol>
+    <div class="box"><p>كل الأدوات اللي في الخطوات دي مجانية. مفيش اشتراك ولا كارت بنكي في أي خطوة.</p></div>
+  </section>
+
+  <section>
+    <span class="kick">إثبات</span>
+    <h2>أمثلة من شغلي الحقيقي</h2>
+
+    <div class="ex">
+      <b>فيديو البرومبت نفسه</b>
+      <span class="n">٨٨ ثانية · البرومبت بيتسكرول على الشاشة بالحرف</span>
+      <p class="muted" style="margin-bottom:8px">اتعمل بنفس الخطوات اللي فوق: البرومبت، بعده السكريبت، بعده الفيديو.</p>
+      <a href="https://www.facebook.com/reel/1515115720497541" rel="noopener">شوف الجزء التاني على فيسبوك ←</a>
+    </div>
+
+    <div class="ex">
+      <b>صفحة خلاصة القول</b>
+      <span class="n">٢٫٤ مليون مشاهدة في ٢٨ يوم</span>
+      <p class="muted" style="margin:0">وصفحة واحدة منها عملت ٢٫٢ مليون مشاهدة في ٧ أيام، و٢٢٫٧ ألف متابع جديد في نفس الأسبوع. نفس طريقة الشغل: هوك، سكريبت، مشاهد، كابشن.</p>
+    </div>
+
+    <div class="ex">
+      <b>الكورس</b>
+      <span class="n">٣٤ درس فيديو اترفعوا في يوم واحد</span>
+      <p class="muted" style="margin:0">حوالي ساعة و١٢ دقيقة محتوى، بنفس خط الإنتاج: سكريبت، صوت، مشاهد، كابشن، تجميع، فحص.</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="kick">مجانًا</span>
+    <h2>الملف الكامل</h2>
+    <p class="lead">جمعت الطريقة كلها في ملف واحد ينفع تقراه على الموبايل وتشتغل منه على طول:</p>
+    <ul>
+      <li>البرومبت كامل، بالحرف، جاهز للنسخ.</li>
+      <li>قالب السكريبت اللي بيطلع منه الفيديو.</li>
+      <li>٦ خطوات تحويل السكريبت لفيديو، بالأدوات المجانية.</li>
+      <li>٥ قواعد للهوك، من أرقام صفحات حقيقية.</li>
+      <li>تشيك ليست نشر قبل ما تدوس «نشر».</li>
+    </ul>
+    <a class="btn" href="https://wa.me/201065732515?text=%D8%B9%D8%A7%D9%8A%D8%B2+%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82%D8%A9+%D9%83%D8%A7%D9%85%D9%84%D8%A9" data-ev="wa">خد الملف على واتساب<small>ابعت «الطريقة» على واتساب 01065732515</small></a>
+  </section>
+
+  <section>
+    <span class="kick">لو عايز تكمل</span>
+    <h2>الكورس الكامل · ٥٩٩ جنيه</h2>
+    <p>الملف ده بيعلمك الطريقة. الكورس بيعلمك إزاي تستخدمها عشان تجيب مشاهدات وعملاء: ٣٤ درس في ٨ وحدات، كل درس وراه رقم حقيقي من إنسايت صفحاتي، ومعاه قوالب الريل والهوك والكابشن وجدول نشر شهري.</p>
+    <p class="muted" style="margin-top:10px">الدفع فودافون كاش على <b>01027929975</b>، وإثبات التحويل والكلام على واتساب <b>01065732515</b>.</p>
+    <a class="btn alt" href="course.html" data-ev="course">شوف الكورس · ٥٩٩ جنيه</a>
+  </section>
+
+  <section class="faq">
+    <h2>أسئلة</h2>
+    <p><b>الطريقة محتاجة فلوس؟</b> لا. كل الأدوات المستخدمة مجانية، ومفيش اشتراك ولا كارت بنكي.</p>
+    <p><b>محتاج خبرة أو كاميرا؟</b> لا. البرومبت والسكريبت والمشاهد كلها من الموبايل أو الكمبيوتر.</p>
+    <p><b>بتضمن مشاهدات؟</b> لا، ومحدش يقدر يضمن. الطريقة بتوصلك لفيديو جاهز بسرعة، والمشاهدات بتيجي من الهوك والأرقام اللي بتتكلم عنها.</p>
+    <p><b>الملف بيوصل إمتى؟</b> على واتساب 01065732515، في مواعيد العمل.</p>
+  </section>
+
+  <div class="foot">
+    ستوديو ديشا · الطريقة الكاملة · واتساب 01065732515<br>
+    آخر تحديث: ١٩ ديسمبر ٢٠٢٦
+  </div>
+</div>
+
+<div class="bar">
+  <a class="btn" href="https://wa.me/201065732515?text=%D8%B9%D8%A7%D9%8A%D8%B2+%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82%D8%A9+%D9%83%D8%A7%D9%85%D9%84%D8%A9" data-ev="wa">خد الملف على واتساب</a>
+  <a class="btn ghost" href="course.html" data-ev="course">الكورس ٥٩٩</a>
+</div>
+
+<script>
+(function(){
+  var NS='disha-mth-7q4v';
+  function hit(k){try{new Image().src='https://abacus.jasoncameron.dev/hit/'+NS+'/'+k+'?r='+Date.now();}catch(e){}}
+  if(location.protocol.indexOf('http')===0){hit('visit');}
+  document.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('a,button'):null;
+    if(!a)return;
+    var ev=a.getAttribute('data-ev');
+    if(ev)hit(ev);
+  },true);
+  var b=document.getElementById('copy'),p=document.getElementById('p');
+  if(b&&p){b.addEventListener('click',function(){
+    var t=p.innerText;
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);}
+    else{var r=document.createRange();r.selectNodeContents(p);var s=window.getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');}catch(e){}}
+    b.textContent='اتنسخ ✓';
+    setTimeout(function(){b.textContent='انسخ البرومبت';},2500);
+  });}
+})();
+</script>
+</body>
+</html>
