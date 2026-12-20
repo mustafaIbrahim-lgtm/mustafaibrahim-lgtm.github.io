@@ -38,7 +38,14 @@ input[diri]{direction:ltr;text-align:left}textarea{min-height:96px}
 <main class="frame">
 
   <section id="landing">
-    <div class="hero"><h1>دروس أونلاين على حصة</h1><p>المدرس بيقدّم طلب انضمام، والإدارة بتراجع الطلب وتفعّل الحساب. بعد التفعيل بيقدر يتابع حصصه وطلابه ومستحقاته من نفس الصفحة.</p></div>
+    <div class="hero"><h1>دروس أونلاين على حصة</h1><p>مدرس بيسعّر حصته، طالب بيحجز ويدفع على محفظة المنصة، والإدارة بتأكد الدفع وتوصّل للمدرس مستحقاته.</p></div>
+    <div class="card"><h3>إزاي بتشتغل؟</h3>
+      <p>١) المدرس بيبعت طلب انضمام، والإدارة بتراجعه وبتفعّل حسابه وبتديله بيانات الدخول.</p>
+      <p>٢) المدرس بيحجز حصصه ويحدد سعرها، وبيعمل حسابات طلابه من شاشته.</p>
+      <p>٣) الطالب بيحجز ويدفع على محفظة المنصة، والإدارة بتأكد الدفع، والمدرس بيستلم مستحقاته بعد خصم عمولة ١٥٪ في فترة الإطلاق.</p>
+      <a class="btn" href="./terms.html">إزاي تدفع والشروط</a>
+      <a class="btn" href="./teachers.html" style="margin-top:8px">شوف المدرسين</a>
+    </div>
     <form class="card" id="form">
       <h3>تسجيل الدخول</h3>
       <label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" required placeholder="name@example.com" dir="ltr"></label>
@@ -231,7 +238,7 @@ async function teacherView(p){
       <div class="card stat" style="margin:0"><strong>${money(paidOut)}</strong><span>اتحوّل قبل كده</span></div>
       <div class="card stat" style="margin:0"><strong>${payRows.length}</strong><span>حصة مدفوعة</span></div>
     </div>
-    <div class="rule">الطالب بيدفع للمنصة، والمنصة بتخصم النسبة (${rateRow?(rateRow.rate_bps/100)+'%':'15%'}) والباقي بيبقى مستحق لك. التحويل بيتم بعد تأكيد الدفع من الإدارة، ومفيش تحويل أوتوماتيك.</div>
+    <div class="rule">الطالب بيدفع للمنصة، والمنصة بتخصم النسبة (${rateRow?(rateRow.rate_bps/100)+'%':'15%'}) والباقي بيبقى مستحق لك. التحويل بيتم بعد تأكيد الدفع من الإدارة، ومفيش تحويل أوتوماتيك. <a href="./terms.html" target="_blank" rel="noopener">الشروط</a></div>
     ${payRows.slice(0,8).map(x=>`<div class="entry"><div><b>${money(x.net_cents||0)}</b><small>${date(x.created_at)} • من ${money(x.amount_cents)} بعد خصم ${money(x.fee_cents||0)}</small></div><span class="tag ${x.payout_at?'ok':'warn'}">${x.payout_at?'اتحوّل':'لسه'}</span></div>`).join('')||'<p class="muted">مفيش مدفوعات مؤكدة لسه.</p>'}
   </div>
   <div class="card"><h3>رقم محفظتي للتحويل</h3>
@@ -391,7 +398,8 @@ async function studentView(p){
       <label>رقم اللي حوّل<input id="psend" dir="ltr" inputmode="numeric" maxlength="20" placeholder="01xxxxxxxxx"></label>
       <label>رقم العملية من الرسالة<input id="pref" dir="ltr" maxlength="40" placeholder="مثال: 123456789"></label>
       <button class="btn primary" id="pok">أرسل للمراجعة</button>
-      <p id="pmsg" class="muted"></p>`;
+      <p id="pmsg" class="muted"></p>
+      <a class="muted" href="./terms.html" target="_blank" rel="noopener">الشروط وخطوات الدفع</a>`;
     wireCopy(box);
     el('pok').addEventListener('click', async ()=>{
       const m = el('pmsg'); m.textContent = 'جاري الإرسال…';
