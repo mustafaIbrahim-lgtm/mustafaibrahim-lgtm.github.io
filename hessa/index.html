@@ -32,10 +32,12 @@ input{display:block;width:100%;border:1px solid #cfc7e5;border-radius:9px;paddin
 .result:first-of-type{border-top:0}.result span.t{flex:1}
 #who{font-weight:bold;font-size:.9rem}
 #err{color:var(--bad);font-size:.85rem;margin-top:8px}
+textarea{display:block;width:100%;border:1px solid #cfc7e5;border-radius:9px;padding:9px;background:#fff;font:inherit;min-height:96px}
+.cred{background:#0d3b2e;color:#e9fff7;border-radius:10px;padding:10px;font-size:.85rem;direction:ltr;text-align:left;word-break:break-all}
 [hidden]{display:none!important}
 @media(max-width:420px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero h1{font-size:1.25rem}}
 </style>
-<header class="bar"><div class="frame"><div class="brand"><span class="logo" aria-hidden="true">ح</span>حصة</div><span class="tag" id="envtag">نسخة تجريبية</span></div></header>
+<header class="bar"><div class="frame"><div class="brand"><span class="logo" aria-hidden="true">ح</span>حصة</div><span class="tag" id="envtag">قاعدة اختبار</span></div></header>
 <main class="frame">
   <div class="hero" id="hero"><h1 id="htitle">تسجيل الدخول</h1><p id="hsub">جلسة حقيقية على قاعدة Hessa المستضافة. الحسابات تجريبية ومفيش بيانات حقيقية.</p></div>
 
@@ -45,7 +47,24 @@ input{display:block;width:100%;border:1px solid #cfc7e5;border-radius:9px;paddin
       <label>كلمة السر<input id="pw" type="password" autocomplete="current-password" required></label>
       <button class="btn primary" type="submit" id="gobtn">دخول</button>
       <p id="err" role="alert"></p>
-      <p class="muted" style="margin-top:9px">الحسابات دي متولّدة للاختبار جوه مشروع Hessa، والتسجيل العام مقفول.</p>
+      <p class="muted" style="margin-top:9px">التسجيل العام مقفول. عندك حساب من الإدارة؟ ادخل من فوق.</p>
+      <button class="btn" type="button" id="applybtn" style="margin-top:9px">تقديم طلب انضمام كمدرس</button>
+    </form>
+  </section>
+
+  <section id="applybox" hidden>
+    <form class="card" id="applyform">
+      <h3>طلب انضمام كمدرس</h3>
+      <p class="muted">التسجيل العام مقفول. الطلب بيروح لمراجعة الإدارة، وبيانات الدخول بتتولد بعد الاعتماد.</p>
+      <label>الاسم<input name="full_name" required maxlength="100"></label>
+      <label>البريد الإلكتروني (هيبقى اسم الدخول)<input name="email" type="email" required maxlength="160" dir="ltr"></label>
+      <label>المادة<input name="subject" required maxlength="80"></label>
+      <label>الصفوف<input name="grades" required maxlength="80" placeholder="مثال: إعدادي وثانوي"></label>
+      <label>واتساب<input name="whatsapp" required placeholder="+2010..." dir="ltr" maxlength="16"></label>
+      <label>الشهادة أو الخبرة<input name="certificate" required maxlength="300"></label>
+      <label>نبذة<textarea name="bio" required minlength="20" maxlength="800"></textarea></label>
+      <button class="btn primary" type="submit">إرسال الطلب</button>
+      <p id="applymsg" class="muted" role="status"></p>
     </form>
   </section>
 
@@ -204,14 +223,20 @@ async function adminView(p){
 }
 
 async function runMfa(){
-  const st = el('mfaState'); st.textContent = 'جاري تسجيل عامل TOTP…';
-  const en = await authPost('factors',{factor_type:'totp',friendly_name:'Hessa admin test '+Date.now()},S.access_token);
-  if(!en.ok || !en.data.totp){ st.textContent = 'فشل تسجيل العامل: '+JSON.stringify(en.data).slice(0,120); return; }
-  const secret = en.data.totp.secret;
-  const ch = await authPost('factors/'+en.data.id+'/challenge',{},S.access_token);
+  const st = el('mfaState'); st.textContent = 'جاري التحقق بعامل TOTP…';
+  const stored = localStorage.getItem('hessa.totp');
+  let secret, factorId;
+  if(stored){ const o=JSON.parse(stored); secret=o.secret; factorId=o.id; }
+  else {
+    const en = await authPost('factors',{factor_type:'totp',friendly_name:'Hessa admin test '+Date.now()},S.access_token);
+    if(!en.ok || !en.data.totp){ st.textContent = 'فشل تسجيل العامل: '+JSON.stringify(en.data).slice(0,120); return; }
+    secret = en.data.totp.secret; factorId = en.data.id;
+    localStorage.setItem('hessa.totp', JSON.stringify({id:factorId, secret}));
+  }
+  const ch = await authPost('factors/'+factorId+'/challenge',{},S.access_token);
   if(!ch.ok){ st.textContent='فشل التحدي: '+JSON.stringify(ch.data).slice(0,120); return; }
   const code = await totp(secret);
-  const ve = await authPost('factors/'+en.data.id+'/verify',{challenge_id:ch.data.id,code},S.access_token);
+  const ve = await authPost('factors/'+factorId+'/verify',{challenge_id:ch.data.id,code},S.access_token);
   if(!ve.ok || !ve.data.access_token){ st.textContent='فشل التحقق: '+JSON.stringify(ve.data).slice(0,140); return; }
   setSession(ve.data);
   const card = el('view').querySelector('.card');
@@ -229,6 +254,8 @@ async function adminBody(){
   const pay = await rest('hessa_payments?select=class_id');
   const paid = new Set((pay.data||[]).map(x=>x.class_id));
   const rows = Array.isArray(rep.data)?rep.data:[];
+  const rq = await rest('hessa_teacher_requests?select=id,full_name,subject,grades,whatsapp,email,certificate,bio&status=eq.pending&order=created_at');
+  const rqRows = Array.isArray(rq.data)?rq.data:[];
   const unpaid = (chg.data||[]).filter(c=>!paid.has(c.class_id));
   const money = c => (c/100).toLocaleString('ar-EG',{maximumFractionDigits:0})+' ج.م';
   el('adminbody').innerHTML = `
@@ -236,10 +263,36 @@ async function adminBody(){
     <p class="muted">توقيت القاهرة. المستحق ≠ المحصّل: عمولة مستحقة، وعمولة تم تحصيلها فعلًا.</p>
     ${rows.map(r=>`<div class="entry" style="align-items:flex-start"><div><b>${r.teacher_name}</b><small>${r.lessons} حصة • تحصيل ${money(r.gross_cents)} • نسبة ${(r.current_rate_bps/100)}%</small><br><small>مستحق ${money(r.fees_accrued_cents)} • محصّل ${money(r.fees_received_cents)} • متأخر ${money(r.outstanding_cents)} (${r.unpaid_lessons} حصة)</small></div><span class="tag ${r.blocked?'bad':'ok'}">${r.blocked?'الجدولة متوقفة':'حساب متاح'}</span></div>`).join('')||'<p class="muted">مفيش صفوف.</p>'}
   </div>
+  <div class="card"><h3>طلبات الانضمام (${rqRows.length})</h3>
+    ${rqRows.length?rqRows.map(r=>`<div class="entry" style="align-items:flex-start"><div><b>${r.full_name} — ${r.subject}</b><small>${r.grades} • ${r.whatsapp} • ${r.email}</small><br><small>${r.certificate}</small><br><small class="muted">${r.bio}</small></div>
+      <div style="display:grid;gap:6px"><button class="btn" data-approve="${r.id}" style="width:auto">اعتماد</button><button class="btn" data-reject="${r.id}" style="width:auto">رفض</button></div></div>`).join(''):'<p class="muted">مفيش طلبات جديدة.</p>'}
+    <div id="credbox"></div>
+  </div>
   <div class="card"><h3>تسوية العمولة (تحتاج إدارة + عاملين)</h3>
     ${unpaid.length?unpaid.map(c=>`<div class="entry"><div><b>حصة ${c.ordinal} • ${money(c.fee_cents)}</b><small>${c.class_id.slice(0,8)}</small></div><button class="btn" data-settle="${c.class_id}" data-fee="${c.fee_cents}" style="width:auto">تأكيد السداد</button></div>`).join(''):'<p class="muted">مفيش رسوم غير مسددة.</p>'}
     <p id="settleState" class="muted"></p>
   </div>`;
+  const fnCall = async (action, id, note) => {
+    const r = await fetch(C.url+'/functions/v1/hessa-admin',{method:'POST',headers:Object.assign({},H,{Authorization:'Bearer '+S.access_token}),body:JSON.stringify({action,request_id:id,note})});
+    return {ok:r.ok, status:r.status, data: await r.json().catch(()=>null)};
+  };
+  for(const b of el('adminbody').querySelectorAll('[data-approve]')) b.addEventListener('click', async ()=>{
+    const box=el('credbox'); box.innerHTML='<p class="muted">جاري الاعتماد…</p>';
+    const r = await fnCall('approve', b.dataset.approve);
+    if(r.ok && r.data && r.data.password){
+      box.innerHTML = `<div class="rule">اتعتمد. بيانات الدخول بتظهر مرة واحدة — ابعتاها للمدرس على واتساب.</div>
+        <div class="cred">${r.data.login_email}<br>${r.data.password}</div>
+        <p class="muted">الدفعة: ${r.data.cohort} • النسبة المسجلة: ${(r.data.rate_bps/100)}%</p>`;
+    } else { box.innerHTML = '<p class="muted">مرفوض: '+((r.data&&(r.data.error||r.data.detail))||r.status)+'</p>'; }
+    await adminBody();
+    if(r.ok && r.data && r.data.password){ el('credbox').innerHTML = box.innerHTML; }
+  });
+  for(const b of el('adminbody').querySelectorAll('[data-reject]')) b.addEventListener('click', async ()=>{
+    const box=el('credbox'); box.innerHTML='<p class="muted">جاري الرفض…</p>';
+    const r = await fnCall('reject', b.dataset.reject, 'مرفوض من لوحة الإدارة');
+    box.innerHTML = r.ok ? '<p class="muted">تم الرفض.</p>' : '<p class="muted">مرفوض: '+r.status+'</p>';
+    await adminBody();
+  });
   for(const b of el('adminbody').querySelectorAll('[data-settle]')) b.addEventListener('click', async ()=>{
     const ref = 'HESSA-TEST-'+b.dataset.settle.slice(0,8);
     const r = await rpc('hessa_confirm_settlement',{p_class_id:b.dataset.settle,p_amount_cents:Number(b.dataset.fee),p_evidence_ref:ref});
@@ -280,6 +333,19 @@ el('form').addEventListener('submit', async e=>{
   e.preventDefault(); el('err').textContent='';
   try{ await signIn(el('email').value.trim(), el('pw').value); }
   catch(ex){ el('err').textContent = 'الدخول فشل: '+ex.message; }
+});
+el('applybtn').addEventListener('click', ()=>{ el('applybox').hidden=false; el('applybtn').hidden=true; });
+el('applyform').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const f=new FormData(e.target), msg=el('applymsg');
+  msg.textContent='جاري الإرسال…';
+  const body={p_full_name:f.get('full_name'),p_email:f.get('email'),p_subject:f.get('subject'),p_grades:f.get('grades'),p_whatsapp:f.get('whatsapp'),p_certificate:f.get('certificate'),p_bio:f.get('bio')};
+  try{
+    const r=await fetch(C.url+'/rest/v1/rpc/hessa_submit_teacher_request',{method:'POST',headers:H,body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>null);
+    if(r.ok){ msg.textContent='تم إرسال الطلب. الإدارة هتراجعه، والرد بيوصلك على واتساب.'; e.target.reset(); }
+    else { msg.textContent='مرفوض: '+((j&&j.message)||('HTTP '+r.status)); }
+  }catch(ex){ msg.textContent='مشكلة في الاتصال، جرّب تاني.'; }
 });
 el('out').addEventListener('click', async ()=>{ await auth('logout',{}).catch(()=>{}); setSession(null); location.reload(); });
 el('runiso').addEventListener('click', runIsolation);
