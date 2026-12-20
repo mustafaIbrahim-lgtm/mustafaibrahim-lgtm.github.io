@@ -225,6 +225,13 @@ async function teacherView(p){
     <div style="height:10px;background:#eee7ff;border-radius:6px;overflow:hidden;margin:10px 0"><div style="height:100%;width:${pct}%;background:#6b46c1"></div></div>
     <div class="rule">إزاي بتتحسب: ١٠ نقاط لكل حصة مكتملة • ٥ نقاط لكل طالب • ٣ نقاط لكل محتوى منشور. البونص بيتحدد من الإدارة على أساس النقاط ومستواك.</div>
   </div>
+  <div class="card"><h3>المساعد الذكي</h3>
+    <p>اكتب الموضوع والصف، والمساعد يجهّزلك خطة حصة و٥ أسئلة بإجاباتها وشرح مبسط.</p>
+    <label>الموضوع<input id="aitopic" maxlength="120" placeholder="مثال: حل معادلات من الدرجة الأولى"></label>
+    <label>الصف<input id="aigrade" maxlength="60" placeholder="مثال: أولى إعدادي"></label>
+    <button class="btn primary" id="aigo">جهّزلي خطة</button>
+    <div id="aibox"></div>
+  </div>
   <div class="card"><h3>أدوات الشرح</h3>
     <p>سبورة ذكية تشتغل من الموبايل: اكتب وارسم واحفظ الشرح صورة تبعتها للطالب.</p>
     <a class="btn" href="./board.html" target="_blank" rel="noopener">افتح السبورة الذكية</a>
@@ -290,6 +297,22 @@ async function teacherView(p){
   </div>
   ${passwordCard()}`;
   wirePasswordCard();
+  el('aigo').addEventListener('click', async ()=>{
+    const t = el('aitopic').value.trim(); const g = el('aigrade').value.trim();
+    const box = el('aibox');
+    if(t.length < 3){ box.innerHTML = '<p class="muted">اكتب الموضوع الأول.</p>'; return; }
+    box.innerHTML = '<p class="muted">جاري التجهيز…</p>';
+    const r = await adminFn({action:'assist', topic:t, grade:g});
+    if(!(r.ok && r.data && r.data.ok)){
+      box.innerHTML = '<p class="muted">مرفوض: ' + esc((r.data && (r.data.error || r.data.detail)) || r.status) + '</p>'; return;
+    }
+    const d = r.data;
+    const qs = (d.questions||[]).map((x,i)=>`<div class="entry"><div><b>${i+1}) ${esc(x.q||'')}</b><small>الإجابة: ${esc(x.a||'')}</small></div></div>`).join('');
+    box.innerHTML = `<div class="rule">${d.mode==='ai'?'مولّد بالذكاء الاصطناعي':'دي نسخة قوالب مش ذكاء اصطناعي حقيقي'}</div>
+      <div class="entry"><div><b>خطة الحصة</b><small style="white-space:pre-wrap">${esc(d.plan||'')}</small></div></div>
+      ${qs}
+      <div class="entry"><div><b>شرح مبسط</b><small>${esc(d.explain||'')}</small></div></div>`;
+  });
   el('walsave').addEventListener('click', async ()=>{
     const m = el('walmsg'); m.textContent = 'جاري الحفظ…';
     const r = await rpc('hessa_set_wallet',{p_wallet: el('walnum').value});
