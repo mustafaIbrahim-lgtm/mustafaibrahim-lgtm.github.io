@@ -61,6 +61,7 @@
   @media(max-width:420px){h1{font-size:25px}.prompt{font-size:15px}.bar a{font-size:15px}}
   @media print{.bar{display:none}body{padding-bottom:0}}
 </style>
+<link rel="icon" href="data:,">
 </head>
 <body>
 <div class="wrap">
@@ -80,7 +81,7 @@
     <div class="stat"><b>٣٤</b><span>درس فيديو اتنتجوا بنفس الطريقة</span></div>
   </div>
 
-  <a class="btn" href="https://wa.me/201065732515?text=%D8%B9%D8%A7%D9%8A%D8%B2+%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82%D8%A9+%D9%83%D8%A7%D9%85%D9%84%D8%A9" data-ev="wa">خد الملف كامل على واتساب<small>البرومبت + قالب السكريبت + ٦ خطوات الفيديو · مجانًا</small></a>
+  <a class="btn" href="https://wa.me/201065732515?text=%D8%B9%D8%A7%D9%8A%D8%B2+%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82%D8%A9+%D9%83%D8%A7%D9%85%D9%84%D8%A9" data-ev="whatsapp">خد الملف كامل على واتساب<small>البرومبت + قالب السكريبت + ٦ خطوات الفيديو · مجانًا</small></a>
   <a class="btn ghost" href="course.html" data-ev="course">الكورس الكامل · ٥٩٩ جنيه</a>
 
   <section>
@@ -170,7 +171,7 @@
       <li>٥ قواعد للهوك، من أرقام صفحات حقيقية.</li>
       <li>تشيك ليست نشر قبل ما تدوس «نشر».</li>
     </ul>
-    <a class="btn" href="https://wa.me/201065732515?text=%D8%B9%D8%A7%D9%8A%D8%B2+%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82%D8%A9+%D9%83%D8%A7%D9%85%D9%84%D8%A9" data-ev="wa">خد الملف على واتساب<small>ابعت «الطريقة» على واتساب 01065732515</small></a>
+    <a class="btn" href="https://wa.me/201065732515?text=%D8%B9%D8%A7%D9%8A%D8%B2+%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82%D8%A9+%D9%83%D8%A7%D9%85%D9%84%D8%A9" data-ev="whatsapp">خد الملف على واتساب<small>ابعت «الطريقة» على واتساب 01065732515</small></a>
   </section>
 
   <section>
@@ -196,15 +197,33 @@
 </div>
 
 <div class="bar">
-  <a class="btn" href="https://wa.me/201065732515?text=%D8%B9%D8%A7%D9%8A%D8%B2+%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82%D8%A9+%D9%83%D8%A7%D9%85%D9%84%D8%A9" data-ev="wa">خد الملف على واتساب</a>
+  <a class="btn" href="https://wa.me/201065732515?text=%D8%B9%D8%A7%D9%8A%D8%B2+%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82%D8%A9+%D9%83%D8%A7%D9%85%D9%84%D8%A9" data-ev="whatsapp">خد الملف على واتساب</a>
   <a class="btn ghost" href="course.html" data-ev="course">الكورس ٥٩٩</a>
 </div>
 
 <script>
 (function(){
   var NS='disha-mth-7q4v';
-  function hit(k){try{new Image().src='https://abacus.jasoncameron.dev/hit/'+NS+'/'+k+'?r='+Date.now();}catch(e){}}
-  if(location.protocol.indexOf('http')===0){hit('visit');}
+  function cairoDay(){
+    var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    var date={};
+    parts.forEach(function(part){if(part.type!=='literal')date[part.type]=part.value;});
+    return date.year+'-'+date.month+'-'+date.day;
+  }
+  function hit(kind){
+    try{
+      var img=new Image();
+      img.src='https://abacus.jasoncameron.dev/hit/'+NS+'/'+kind+'-'+cairoDay()+'?r='+Date.now();
+    }catch(e){}
+  }
+  function recordVisit(){
+    if(location.protocol.indexOf('http')===0){hit('visit');}
+  }
+  if(document.readyState==='complete'){
+    setTimeout(recordVisit,0);
+  }else{
+    window.addEventListener('load',function(){setTimeout(recordVisit,0);},{once:true});
+  }
   document.addEventListener('click',function(e){
     var a=e.target.closest?e.target.closest('a,button'):null;
     if(!a)return;
@@ -213,11 +232,16 @@
   },true);
   var b=document.getElementById('copy'),p=document.getElementById('p');
   if(b&&p){b.addEventListener('click',function(){
-    var t=p.innerText;
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);}
-    else{var r=document.createRange();r.selectNodeContents(p);var s=window.getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');}catch(e){}}
-    b.textContent='اتنسخ ✓';
-    setTimeout(function(){b.textContent='انسخ البرومبت';},2500);
+    var text=p.innerText;
+    function done(){b.textContent='اتنسخ ✓';setTimeout(function(){b.textContent='انسخ البرومبت';},2500);}
+    function fallback(){
+      var r=document.createRange();r.selectNodeContents(p);
+      var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+      try{document.execCommand('copy');}catch(e){}
+      done();
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback);}
+    else{fallback();}
   });}
 })();
 </script>
