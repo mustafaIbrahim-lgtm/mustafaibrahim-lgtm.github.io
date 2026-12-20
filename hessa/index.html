@@ -310,14 +310,14 @@ async function adminBody(){
     } else { box.innerHTML = '<p class="muted">مرفوض: '+esc((r.data&&(r.data.error||r.data.detail))||r.status)+'</p>'; b.disabled=false; }
   });
   for(const b of el('adminbody').querySelectorAll('[data-reject]')) b.addEventListener('click', async ()=>{
-    if(!confirm('تأكيد رفض الطلب؟')) return;
+    if(!confirmOnce(b,'اضغط تاني للرفض')) return;
     const box=el('credbox'); box.innerHTML='<p class="muted">جاري الرفض…</p>';
     const r = await adminFn({action:'reject', request_id:b.dataset.reject, note:'مرفوض من لوحة الإدارة'});
     box.innerHTML = r.ok ? '<p class="muted">تم الرفض.</p>' : '<p class="muted">مرفوض: '+esc(r.status)+'</p>';
     await adminBody();
   });
   for(const b of el('adminbody').querySelectorAll('[data-reset]')) b.addEventListener('click', async ()=>{
-    if(!confirm('توليد كلمة سر جديدة لـ '+b.dataset.name+'؟ كلمة السر القديمة هتبطل.')) return;
+    if(!confirmOnce(b,'كلمة السر القديمة هتبطل — اضغط تاني')) return;
     b.disabled = true;
     const box=el('resetbox'); box.innerHTML='<p class="muted">جاري التوليد…</p>';
     const r = await adminFn({action:'reset_password', teacher_id:b.dataset.reset});
@@ -335,6 +335,12 @@ async function adminBody(){
  }catch(e){ el('adminbody').innerHTML = '<div class="card"><h3>خطأ</h3><p class="muted">'+esc((e&&e.message)||e)+'</p></div>'; }
 }
 
+function confirmOnce(btn, label){
+  if(btn.dataset.arm==='1'){ btn.dataset.arm=''; return true; }
+  btn.dataset.arm='1'; btn.dataset.orig=btn.textContent; btn.textContent=label||'اضغط تاني للتأكيد';
+  setTimeout(()=>{ if(btn.dataset.arm==='1'){ btn.dataset.arm=''; btn.textContent=btn.dataset.orig; } }, 4000);
+  return false;
+}
 function wireCopy(scope){
   for(const b of scope.querySelectorAll('[data-copy]')) b.addEventListener('click', async ()=>{
     try{ await navigator.clipboard.writeText(b.dataset.copy); b.textContent='اتنسخت'; }
