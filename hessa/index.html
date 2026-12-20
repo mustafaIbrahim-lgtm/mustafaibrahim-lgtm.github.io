@@ -201,6 +201,9 @@ async function teacherView(p){
   <div class="card"><h3>أدوات الشرح</h3>
     <p>سبورة ذكية تشتغل من الموبايل: اكتب وارسم واحفظ الشرح صورة تبعتها للطالب.</p>
     <a class="btn" href="./board.html" target="_blank" rel="noopener">افتح السبورة الذكية</a>
+    <div style="height:8px"></div>
+    <p>لعبة مراجعة: اكتب أسئلتك وإجاباتها، واللعبة تسأل الطالب وتصحح له.</p>
+    <a class="btn" href="./game.html" target="_blank" rel="noopener">افتح لعبة المراجعة</a>
   </div>
   <div class="rule">نسبتك المسجلة: <b>${rateRow?(rateRow.rate_bps/100)+'%':'—'}</b>${rateRow?' سارية من '+day(rateRow.effective_at):''} • الحصة الأولى معفاة • الجدولة بتتوقف بعد 3 حصص غير مسددة.</div>
   <div class="card"><h3>حصصي (${classes.length})</h3>

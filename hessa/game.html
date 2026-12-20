@@ -1,0 +1,138 @@
+<!doctype html><html lang="ar-EG" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لعبة المراجعة | حصة</title>
+<meta name="description" content="لعبة مراجعة سريعة للمدرس: اكتب الأسئلة والإجابات وابدأ مسابقة على الموبايل أو الشاشة، من غير حساب ومن غير تحميل.">
+<meta property="og:title" content="لعبة المراجعة | حصة"><meta property="og:description" content="مسابقة سريعة من أسئلتك: اكتب السؤال والإجابة وابدأ اللعب."><meta property="og:type" content="website">
+<style>
+:root{font:16px/1.55 Tahoma,Arial,sans-serif;color:#211f3e;background:#f6f5fc;--purple:#5233bc;--line:#e3dff2;--sub:#514c6b;--good:#045b40;--bad:#8a1030}
+*{box-sizing:border-box}body{margin:0}button,input,textarea{font:inherit}button{cursor:pointer}
+.bar{background:#fff;border-bottom:1px solid var(--line);padding:9px 0}
+.frame{max-width:760px;margin:auto;padding:0 12px}
+.bar .frame{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.logo{display:grid;place-items:center;border-radius:10px;width:30px;height:30px;background:#5537c8;color:#fff}
+.tag{background:#eee6ff;color:#432590;padding:4px 9px;border-radius:99px;font-size:.72rem;font-weight:700}
+main{padding:12px 0 26px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px}
+.card h3{margin:0 0 6px;font-size:1rem}.card p{margin:5px 0;color:var(--sub);font-size:.86rem}
+label{display:block;margin-bottom:9px;font-size:.85rem;font-weight:bold}
+textarea{display:block;width:100%;border:1px solid #cfc7e5;border-radius:9px;padding:9px;background:#fff;min-height:150px;font-size:.9rem;line-height:1.7}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d8cdf9;border-radius:9px;background:#f5f0ff;color:#412789;font-weight:bold;padding:9px 12px;min-height:44px;width:100%;text-decoration:none;font-size:.9rem}
+.btn.primary{background:var(--purple);color:#fff;border-color:var(--purple)}
+.rule{background:#efeafc;border:1px solid #ded4f9;padding:9px 11px;border-radius:11px;font-size:.8rem;margin:10px 0;color:#3a2b71}
+.muted{color:var(--sub);font-size:.8rem}
+.q{font-size:1.15rem;font-weight:700;margin:6px 0 12px;line-height:1.5}
+.opt{display:block;width:100%;text-align:right;border:1px solid #d8cdf9;background:#fbf9ff;color:#2a2250;border-radius:11px;padding:12px;margin-bottom:8px;font-size:.95rem;font-weight:bold}
+.opt.good{background:#dcf6ea;border-color:#9fd8c2;color:var(--good)}
+.opt.bad{background:#ffe0e7;border-color:#f3b4c3;color:var(--bad)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem;color:var(--sub);font-weight:bold}
+.score{font-size:1.6rem;font-weight:800}
+.center{text-align:center}
+a.link{color:var(--purple)}
+</style>
+<header class="bar"><div class="frame"><div class="brand"><span class="logo" aria-hidden="true">ح</span>لعبة المراجعة</div><span class="tag">مجانية</span></div></header>
+<main class="frame">
+  <section id="setup">
+    <div class="card">
+      <h3>اكتب أسئلتك</h3>
+      <p>كل سطر: السؤال = الإجابة. لازم ٣ أسئلة على الأقل عشان الاختيارات تبقى عادلة.</p>
+      <label for="src">الأسئلة</label>
+      <textarea id="src" spellcheck="false">عاصمة مصر = القاهرة
+كم ضلع في المثلث = ٣
+الوحدة المستخدمة لقياس شدة التيار = الأمبير
+جهاز يقيس فرق الجهد = الفولتميتر
+٥ × ٦ = ٣٠</textarea>
+      <button class="btn primary" id="start">ابدأ اللعب</button>
+      <p id="err" class="muted"></p>
+    </div>
+    <div class="rule">اللعبة بتخلط ترتيب الأسئلة والاختيارات كل مرة، وبتقول للطالب على طول صح ولا غلط. مفيش حساب ومفيش حفظ على السيرفر.</div>
+  </section>
+  <section id="play" hidden>
+    <div class="card">
+      <div class="row"><span id="prog">سؤال ١ من ٥</span><span id="sc">٠ نقطة</span></div>
+      <div class="q" id="q">—</div>
+      <div id="opts"></div>
+      <p id="fb" class="muted"></p>
+      <button class="btn" id="next" hidden>اللي بعده</button>
+    </div>
+  </section>
+  <section id="done" hidden>
+    <div class="card center">
+      <h3>خلصت!</h3>
+      <p class="score" id="final">٠ / ٥</p>
+      <p id="msg" class="muted"></p>
+      <button class="btn primary" id="again">العب تاني</button>
+      <p style="margin-top:10px"><a class="link" href="./">رجوع للمنصة</a></p>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let qs = [], i = 0, score = 0, answered = false;
+
+function parse(){
+  const lines = $('src').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  const out = [];
+  for(const l of lines){
+    const p = l.split('=');
+    if(p.length < 2) continue;
+    const q = p[0].trim(), a = p.slice(1).join('=').trim();
+    if(q && a) out.push({q, a});
+  }
+  return out;
+}
+const shuffle = a => a.map(v=>[Math.random(), v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+
+function begin(){
+  const all = parse();
+  $('err').textContent = '';
+  if(all.length < 3){ $('err').textContent = 'محتاج ٣ أسئلة على الأقل، وكل سطر فيه «=» بين السؤال والإجابة.'; return; }
+  qs = shuffle(all); i = 0; score = 0;
+  $('setup').hidden = true; $('done').hidden = true; $('play').hidden = false;
+  show();
+}
+
+function show(){
+  answered = false;
+  const cur = qs[i];
+  $('prog').textContent = 'سؤال ' + (i+1) + ' من ' + qs.length;
+  $('sc').textContent = score + ' نقطة';
+  $('q').textContent = cur.q;
+  $('fb').textContent = '';
+  $('next').hidden = true;
+  const others = shuffle(qs.filter(x=>x!==cur).map(x=>x.a)).slice(0,3);
+  const opts = shuffle([cur.a, ...others]);
+  const box = $('opts'); box.innerHTML = '';
+  for(const o of opts){
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = o;
+    b.addEventListener('click', ()=>{
+      if(answered) return;
+      answered = true;
+      const right = o === cur.a;
+      if(right) score++;
+      for(const btn of box.querySelectorAll('.opt')){
+        if(btn.textContent === cur.a) btn.classList.add('good');
+        else if(btn === b) btn.classList.add('bad');
+      }
+      $('fb').textContent = right ? 'صح ✓' : 'الإجابة الصح: ' + cur.a;
+      $('sc').textContent = score + ' نقطة';
+      $('next').hidden = false;
+      $('next').textContent = (i === qs.length-1) ? 'شوف النتيجة' : 'اللي بعده';
+    });
+    box.appendChild(b);
+  }
+}
+
+$('next').addEventListener('click', ()=>{
+  if(i < qs.length-1){ i++; show(); }
+  else {
+    $('play').hidden = true; $('done').hidden = false;
+    $('final').textContent = score + ' / ' + qs.length;
+    const pct = Math.round(score/qs.length*100);
+    $('msg').textContent = pct===100 ? 'كامل العدد! ممتاز.' : pct>=70 ? 'كويس جداً، راجع اللي غلط.' : pct>=40 ? 'محتاج مراجعة تانية.' : 'ابدأ من الأول وذاكر شوية.';
+  }
+});
+$('start').addEventListener('click', begin);
+$('again').addEventListener('click', ()=>{ $('done').hidden = true; $('setup').hidden = false; });
+</script>
+</html>
