@@ -20,7 +20,7 @@ main{padding:18px 0 40px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .stat{text-align:center}.stat strong{display:block;font-size:1.25rem}.stat span{font-size:.72rem;color:var(--sub)}
 label{display:block;margin-bottom:9px;font-size:.85rem;font-weight:bold}
-input,textarea{display:block;width:100%;border:1px solid #cfc7e5;border-radius:9px;padding:9px;background:#fff;min-height:44px}
+select,input,textarea{display:block;width:100%;border:1px solid #cfc7e5;border-radius:9px;padding:9px;background:#fff;min-height:44px}
 input[diri]{direction:ltr;text-align:left}textarea{min-height:96px}
 .btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d8cdf9;border-radius:9px;background:#f5f0ff;color:#412789;font-weight:bold;padding:9px 12px;min-height:44px;width:100%;text-decoration:none}
 .btn.primary{background:var(--purple);color:#fff;border-color:var(--purple)}
@@ -174,6 +174,8 @@ async function teacherView(p){
   const res = ids.length? await rest('hessa_resources?select=class_id,title,kind,review_state&class_id=in.('+ids.join(',')+')') : {data:[]};
   const chg = await rest('hessa_charges?select=class_id,ordinal,gross_cents,fee_cents,net_cents,rate_bps,completed_at&teacher_id=eq.'+p.id+'&order=ordinal');
   const rate = await rest('hessa_rate_history?select=rate_bps,effective_at&teacher_id=eq.'+p.id+'&order=effective_at.desc');
+  const st = await rest('hessa_my_students?select=student_id,display_name&order=display_name');
+  const students = st.data||[];
   const charges = chg.data||[];
   const due = charges.reduce((a,c)=>a+c.fee_cents,0);
   const completed = (acct.data&&acct.data[0])?acct.data[0].completed_count:0;
@@ -194,6 +196,16 @@ async function teacherView(p){
   <div class="card"><h3>المحتوى</h3>
     ${(res.data||[]).map(r=>`<div class="entry"><div><b>${esc(r.title)}</b><small>${({note:'مذكرة',homework:'واجب',video:'فيديو'})[r.kind]||r.kind}</small></div><span class="tag ${r.review_state==='published'?'ok':'warn'}">${r.review_state==='published'?'منشور':'مسودة'}</span></div>`).join('')||'<p class="muted">مفيش محتوى.</p>'}
   </div>
+  <div class="card"><h3>طلابي (${students.length})</h3>
+    ${students.map(x=>`<div class="entry"><div><b>${esc(x.display_name)}</b></div><button class="btn sm" data-enroll="${x.student_id}">أضف لحصة</button></div>`).join('')||'<p class="muted">مفيش طلاب لسه.</p>'}
+    <div id="enrollbox"></div>
+    <div class="rule">طالب جديد: الحساب بيتعمل بكلمة سر تظهر لك مرة واحدة، وتبعتها له على واتساب أو أي وسيلة.</div>
+    <label>اسم الطالب<input id="stname" maxlength="100"></label>
+    <label>بريده (هيبقى اسم الدخول)<input id="stemail" type="email" dir="ltr" maxlength="160"></label>
+    <button class="btn primary" id="stbtn">إنشاء حساب طالب</button>
+    <div id="stbox"></div>
+    <p id="stmsg" class="muted"></p>
+  </div>
   <div class="card"><h3>جدولة حصة جديدة</h3>
     <label>عنوان الحصة<input id="cltitle" maxlength="120" placeholder="مثال: مراجعة الباب الأول"></label>
     <label>الميعاد<input id="clstart" type="datetime-local"></label>
@@ -210,6 +222,30 @@ async function teacherView(p){
     if(t.length < 3 || !v){ m.textContent = 'اكتب عنوان الحصة والميعاد.'; return; }
     const r = await rpc('hessa_create_class',{p_title:t, p_starts_at:new Date(v).toISOString()});
     if(r.ok){ await render(); } else { m.textContent = 'مرفوض: '+esc((r.data&&(r.data.message||r.data.hint))||r.status); }
+  });
+  el('stbtn').addEventListener('click', async ()=>{
+    const nm = el('stname').value.trim(), em = el('stemail').value.trim(), msg = el('stmsg');
+    if(nm.length < 2 || !em){ msg.textContent = 'اكتب اسم الطالب وبريده.'; return; }
+    msg.textContent = 'جاري إنشاء الحساب…';
+    const r = await adminFn({action:'create_student', name:nm, email:em});
+    if(r.ok && r.data && r.data.password){
+      const box = el('stbox');
+      box.innerHTML = credBox('حساب الطالب اتعمل — بيانات الدخول', r.data.login_email, r.data.password, '');
+      wireCopy(box);
+      msg.textContent = 'اتعمل. ابعتهاله وخلّيه يغيّر كلمة السر بعد أول دخول.';
+      el('stname').value=''; el('stemail').value='';
+      setTimeout(()=>{ const b2 = el('stbox'); const html = b2?b2.innerHTML:''; render().then(()=>{ const nb=el('stbox'); if(nb&&html){ nb.innerHTML=html; wireCopy(nb); } }); }, 900);
+    } else { msg.textContent = 'مرفوض: '+esc((r.data&&(r.data.error||r.data.detail))||r.status); }
+  });
+  for(const b of el('view').querySelectorAll('[data-enroll]')) b.addEventListener('click', ()=>{
+    const box = el('enrollbox');
+    if(!classes.length){ box.innerHTML = '<p class="muted">اعمل حصة الأول.</p>'; return; }
+    box.innerHTML = `<label>اختار الحصة<select id="enclass">${classes.map(c=>`<option value="${c.id}">${esc(c.title)} — ${date(c.starts_at)}</option>`).join('')}</select></label>
+      <button class="btn" id="enok">أضف الطالب للحصة</button><p id="enmsg" class="muted"></p>`;
+    el('enok').addEventListener('click', async ()=>{
+      const r = await rpc('hessa_enroll_student',{p_class_id:el('enclass').value, p_student_id:b.dataset.enroll});
+      if(r.ok){ await render(); } else { el('enmsg').textContent = 'مرفوض: '+esc((r.data&&(r.data.message||r.data.hint))||r.status); }
+    });
   });
   for(const b of el('view').querySelectorAll('[data-rec]')) b.addEventListener('click', async ()=>{
     const box = el('recbox');
