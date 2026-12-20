@@ -1,8 +1,10 @@
 <!doctype html><html lang="ar-EG" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>حصة | نسخة متصلة بقاعدة اختبار</title>
+<title>حصة | منصة المدرسين</title>
+<meta name="description" content="حصة: منصة دروس أونلاين للمدرسين والطلاب. المدرس بيقدّم طلب انضمام، والإدارة بتراجع الطلب وتفعّل الحساب.">
+<meta property="og:title" content="حصة | منصة المدرسين"><meta property="og:description" content="منصة دروس أونلاين: تقديم طلب انضمام للمدرسين، ومتابعة الحصص والطلاب والرسوم."><meta property="og:type" content="website">
 <style>
 :root{font:16px/1.55 Tahoma,Arial,sans-serif;color:#211f3e;background:#f6f5fc;--purple:#5233bc;--line:#e3dff2;--sub:#514c6b;--good:#045b40;--bad:#8a1030}
-*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}
+*{box-sizing:border-box}body{margin:0}button,input,textarea{font:inherit}button{cursor:pointer}
 .bar{background:#fff;border-bottom:1px solid var(--line);padding:11px 0}
 .frame{max-width:760px;margin:auto;padding:0 14px}
 .bar .frame{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -18,36 +20,32 @@ main{padding:18px 0 40px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .stat{text-align:center}.stat strong{display:block;font-size:1.25rem}.stat span{font-size:.72rem;color:var(--sub)}
 label{display:block;margin-bottom:9px;font-size:.85rem;font-weight:bold}
-input{display:block;width:100%;border:1px solid #cfc7e5;border-radius:9px;padding:9px;background:#fff;min-height:44px;direction:ltr;text-align:left}
-.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d8cdf9;border-radius:9px;background:#f5f0ff;color:#412789;font-weight:bold;padding:9px 12px;min-height:44px;width:100%}
+input,textarea{display:block;width:100%;border:1px solid #cfc7e5;border-radius:9px;padding:9px;background:#fff;min-height:44px}
+input[diri]{direction:ltr;text-align:left}textarea{min-height:96px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d8cdf9;border-radius:9px;background:#f5f0ff;color:#412789;font-weight:bold;padding:9px 12px;min-height:44px;width:100%;text-decoration:none}
 .btn.primary{background:var(--purple);color:#fff;border-color:var(--purple)}
-.entry{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.btn.sm{width:auto;padding:7px 11px;min-height:38px}
+.entry{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
 .entry:first-of-type{border-top:0}.entry b{display:block;font-size:.92rem}.entry small{color:var(--sub);font-size:.76rem}
-.money{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
-.money div{text-align:center;background:#f7f5fe;border-radius:9px;padding:6px 3px}
-.money b{display:block;font-size:.95rem}.money span{font-size:.68rem;color:var(--sub)}
 .rule{background:#efeafc;border:1px solid #ded4f9;padding:9px 11px;border-radius:11px;font-size:.8rem;margin:10px 0;color:#3a2b71}
 .muted{color:var(--sub);font-size:.78rem}
-.result{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:.82rem}
-.result:first-of-type{border-top:0}.result span.t{flex:1}
 #who{font-weight:bold;font-size:.9rem}
 #err{color:var(--bad);font-size:.85rem;margin-top:8px}
-textarea{display:block;width:100%;border:1px solid #cfc7e5;border-radius:9px;padding:9px;background:#fff;font:inherit;min-height:96px}
-.cred{background:#0d3b2e;color:#e9fff7;border-radius:10px;padding:10px;font-size:.85rem;direction:ltr;text-align:left;word-break:break-all}
+.cred{background:#0d3b2e;color:#e9fff7;border-radius:10px;padding:10px;font-size:.85rem;direction:ltr;text-align:left;word-break:break-all;margin:6px 0}
 [hidden]{display:none!important}
-@media(max-width:420px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero h1{font-size:1.25rem}}
 </style>
-<header class="bar"><div class="frame"><div class="brand"><span class="logo" aria-hidden="true">ح</span>حصة</div><span class="tag" id="envtag">قاعدة اختبار</span></div></header>
+<header class="bar"><div class="frame"><div class="brand"><span class="logo" aria-hidden="true">ح</span>حصة</div><span class="tag" id="envtag">منصة المدرسين</span></div></header>
 <main class="frame">
-  <div class="hero" id="hero"><h1 id="htitle">تسجيل الدخول</h1><p id="hsub">جلسة حقيقية على قاعدة Hessa المستضافة. الحسابات تجريبية ومفيش بيانات حقيقية.</p></div>
 
-  <section id="login">
+  <section id="landing">
+    <div class="hero"><h1>دروس أونلاين على حصة</h1><p>المدرس بيقدّم طلب انضمام، والإدارة بتراجع الطلب وتفعّل الحساب. بعد التفعيل بيقدر يتابع حصصه وطلابه ومستحقاته من نفس الصفحة.</p></div>
     <form class="card" id="form">
-      <label>البريد<input id="email" type="email" autocomplete="username" required placeholder="name@example.invalid"></label>
+      <h3>تسجيل الدخول</h3>
+      <label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" required placeholder="name@example.com" dir="ltr"></label>
       <label>كلمة السر<input id="pw" type="password" autocomplete="current-password" required></label>
       <button class="btn primary" type="submit" id="gobtn">دخول</button>
       <p id="err" role="alert"></p>
-      <p class="muted" style="margin-top:9px">التسجيل العام مقفول. عندك حساب من الإدارة؟ ادخل من فوق.</p>
+      <p class="muted" style="margin-top:9px">الحسابات بتتفتح بالإدارة. لو نسيت كلمة السر، كلّم الإدارة وهي بتعملك كلمة سر جديدة.</p>
       <button class="btn" type="button" id="applybtn" style="margin-top:9px">تقديم طلب انضمام كمدرس</button>
     </form>
   </section>
@@ -65,80 +63,109 @@ textarea{display:block;width:100%;border:1px solid #cfc7e5;border-radius:9px;pad
       <label>نبذة<textarea name="bio" required minlength="20" maxlength="800"></textarea></label>
       <button class="btn primary" type="submit">إرسال الطلب</button>
       <p id="applymsg" class="muted" role="status"></p>
+      <button class="btn" type="button" id="applyback" style="margin-top:9px">رجوع</button>
     </form>
   </section>
 
   <section id="app" hidden>
-    <div class="card"><div class="entry" style="border:0;padding:0"><div><b id="who">—</b><small id="rolesub">—</small></div><button class="btn" style="width:auto;padding:7px 11px;min-height:38px" id="out">خروج</button></div></div>
+    <div class="card"><div class="entry" style="border:0;padding:0"><div><b id="who">—</b><small id="rolesub">—</small></div><button class="btn sm" id="out">خروج</button></div></div>
     <div id="view"></div>
-    <div class="card" id="isolation">
-      <h3>اختبار العزل من المتصفح</h3>
-      <p>كل زر بيعمل طلب حقيقي على الـAPI بالجلسة الحالية، والنتيجة اللي بتظهر هي رد السيرفر نفسه.</p>
-      <button class="btn" id="runiso" style="margin-bottom:8px">شغّل محاولات القراءة</button>
-      <div id="isoresults"></div>
-    </div>
   </section>
 </main>
 <script>
 window.HESSA_CONFIG = {
   url: "https://vtwrfgyoxteqctlamrdb.supabase.co",
   key: "sb_publishable_iqgCwFRrC_mtU8yUgy5LlA_9g_AGko9",
-  // Synthetic staging fixtures only. No real people, no real money.
-  otherTeacherId: "22222222-2222-4222-8222-222222222222",
-  otherClassId: "b0000000-0000-4000-8000-000000000002"
+  launchNote: "عرض الإطلاق: 15% لأول 50 مدرس معتمد أو 3 شهور، بعدها 25% — واللي يتقبل في الفترة دي بيثبت على 15%."
 };
-
 </script>
 <script>
 const C = window.HESSA_CONFIG;
 const H = {'apikey':C.key,'content-type':'application/json'};
 let S = JSON.parse(localStorage.getItem('hessa.s')||'null');
 const el = id => document.getElementById(id);
-const fmt = n => (n/100).toLocaleString('ar-EG',{maximumFractionDigits:2});
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = c => (c/100).toLocaleString('ar-EG',{maximumFractionDigits:0})+' ج.م';
 const date = s => new Date(s).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});
+const day = s => new Date(s).toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit',year:'numeric'});
+const cairoDay = () => new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+const ROLES = {teacher:'مدرس',student:'طالب',admin:'إدارة',applicant:'متقدم'};
 
-async function auth(path, body){
-  const r = await fetch(C.url+'/auth/v1/'+path,{method:'POST',headers:H,body:JSON.stringify(body)});
+async function auth(path, body, method){
+  const r = await fetch(C.url+'/auth/v1/'+path,{method:method||'POST',headers:H,body:body?JSON.stringify(body):undefined});
   const j = await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(j.error_description||j.msg||j.error||('HTTP '+r.status));
   return j;
 }
 async function rest(path, opts={}){
   const r = await fetch(C.url+'/rest/v1/'+path,{method:opts.method||'GET',
-    headers:Object.assign({},H,{Authorization:'Bearer '+(S?S.access_token:'')},opts.headers||{}),
+    headers:Object.assign({},H,{Authorization:'Bearer '+(S?S.access_token:''),Prefer:'return=representation'},opts.headers||{}),
     body:opts.body});
   let data=null, text='';
   try{ text = await r.text(); data = text?JSON.parse(text):null; }catch(e){ data=text; }
   return {status:r.status, ok:r.ok, data};
 }
+async function rpc(fn,args){
+  const r = await fetch(C.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({},H,{Authorization:'Bearer '+S.access_token}),body:JSON.stringify(args)});
+  const j = await r.json().catch(()=>null);
+  return {ok:r.ok,status:r.status,data:j};
+}
+async function adminFn(body){
+  const r = await fetch(C.url+'/functions/v1/hessa-admin',{method:'POST',headers:Object.assign({},H,{Authorization:'Bearer '+S.access_token}),body:JSON.stringify(body)});
+  return {ok:r.ok, status:r.status, data: await r.json().catch(()=>null)};
+}
 function setSession(s){ S=s; if(s) localStorage.setItem('hessa.s',JSON.stringify(s)); else localStorage.removeItem('hessa.s'); }
+function aal(){ try{ const p=JSON.parse(atob(S.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); return p.aal||'aal1'; }catch(e){ return '?' } }
 
-async function signIn(email,pw){
-  const s = await auth('token?grant_type=password',{email,password:pw});
-  setSession(s); await render();
+function credBox(title, email, password, wa){
+  const text = title+'\nالبريد: '+email+'\nكلمة السر: '+password;
+  const link = wa ? 'https://wa.me/'+String(wa).replace(/[^0-9]/g,'')+'?text='+encodeURIComponent(text) : '';
+  return `<div class="rule">${esc(title)} — بتظهر مرة واحدة بس. ابعتاها للمدرس على واتساب.</div>
+    <div class="cred">${esc(email)}<br>${esc(password)}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn sm" data-copy="${esc(email+' / '+password)}">نسخ البيانات</button>
+      ${link?`<a class="btn sm" href="${link}" target="_blank" rel="noopener">ابعت على واتساب</a>`:''}
+    </div>`;
 }
 
+async function signIn(email,pw){ const s = await auth('token?grant_type=password',{email,password:pw}); setSession(s); await render(); }
+
 async function render(){
-  if(!S){ el('login').hidden=false; el('app').hidden=true; el('hero').hidden=false; return; }
-  el('login').hidden=true; el('app').hidden=false; el('hero').hidden=true;
+  if(!S){ el('landing').hidden=false; el('app').hidden=true; el('envtag').textContent='منصة المدرسين'; el('envtag').className='tag'; return; }
+  el('landing').hidden=true; el('app').hidden=false;
   const me = await rest('hessa_profiles?select=id,display_name,role&id=eq.'+S.user.id);
   if(!me.ok || !me.data || !me.data.length){
-    el('view').innerHTML = '<div class="card"><h3>مفيش ملف شخصي</h3><p class="muted">الحساب ده مالوش صف في hessa_profiles، فالوصول مرفوض ('+me.status+').</p></div>';
+    el('view').innerHTML = '<div class="card"><h3>مفيش حساب مفعّل</h3><p class="muted">الحساب ده مالوش ملف على المنصة ('+me.status+'). كلّم الإدارة.</p></div>';
     el('who').textContent = S.user.email; el('rolesub').textContent = 'بدون دور'; return;
   }
   const p = me.data[0];
   el('who').textContent = p.display_name;
-  el('rolesub').textContent = ({teacher:'مدرس',student:'طالب',admin:'إدارة',applicant:'متقدم'})[p.role]+' • '+S.user.email;
-  el('envtag').textContent = ({teacher:'مدرس • اختبار',student:'طالب • اختبار',admin:'إدارة • اختبار',applicant:'متقدم • اختبار'})[p.role];
-  el('isolation').hidden = (p.role!=='student');
+  el('rolesub').textContent = ROLES[p.role]+' • '+S.user.email;
+  el('envtag').textContent = ROLES[p.role]; el('envtag').className='tag ok';
   if(p.role==='teacher') await teacherView(p);
   else if(p.role==='student') await studentView(p);
   else if(p.role==='applicant') await applicantView(p);
   else await adminView(p);
 }
 
+function passwordCard(){
+  return `<div class="card"><h3>كلمة السر</h3>
+    <p class="muted">تقدر تغيّر كلمة السر بنفسك من هنا. أقل طول 8 حروف.</p>
+    <label>كلمة السر الجديدة<input id="npw" type="password" minlength="8" autocomplete="new-password"></label>
+    <button class="btn" id="savepw">تغيير كلمة السر</button>
+    <p id="pwmsg" class="muted"></p></div>`;
+}
+function wirePasswordCard(){
+  const b = el('savepw'); if(!b) return;
+  b.addEventListener('click', async ()=>{
+    const v = el('npw').value; const m = el('pwmsg');
+    if(v.length<8){ m.textContent='كلمة السر قصيرة.'; return; }
+    try{ await auth('user',{password:v},'PUT'); m.textContent='اتغيرت. استخدمها في الدخول الجاي.'; el('npw').value=''; }
+    catch(e){ m.textContent='مرفوض: '+e.message; }
+  });
+}
+
 async function teacherView(p){
-  const acc = await rest('hesa_teacher_accounts?select=*');
   const acct = await rest('hessa_teacher_accounts?select=completed_count,locked_at&teacher_id=eq.'+p.id);
   const cls = await rest('hessa_classes?select=id,title,starts_at,completed_at&teacher_id=eq.'+p.id+'&order=starts_at.desc');
   const classes = cls.data||[];
@@ -146,64 +173,56 @@ async function teacherView(p){
   const enr = ids.length? await rest('hessa_enrollments?select=class_id,student_id&class_id=in.('+ids.join(',')+')') : {data:[]};
   const res = ids.length? await rest('hessa_resources?select=class_id,title,kind,review_state&class_id=in.('+ids.join(',')+')') : {data:[]};
   const chg = await rest('hessa_charges?select=ordinal,gross_cents,fee_cents,net_cents,rate_bps,completed_at&teacher_id=eq.'+p.id+'&order=ordinal');
-  const rate = await rest('hessa_rate_history?select=rate_bps,effective_at,reason&teacher_id=eq.'+p.id+'&order=effective_at.desc');
+  const rate = await rest('hessa_rate_history?select=rate_bps,effective_at&teacher_id=eq.'+p.id+'&order=effective_at.desc');
   const charges = chg.data||[];
-  const unpaid = charges.length; // payments table has no rows in this fixture
   const due = charges.reduce((a,c)=>a+c.fee_cents,0);
   const completed = (acct.data&&acct.data[0])?acct.data[0].completed_count:0;
   const rateRow = (rate.data&&rate.data[0])||null;
-  const rateBps = rateRow?rateRow.rate_bps:null;
-  const rateEff = rateRow?new Date(rateRow.effective_at).toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit'}):'';
   const countBy = cid => (enr.data||[]).filter(e=>e.class_id===cid).length;
   el('view').innerHTML = `
   <div class="grid">
     <div class="card stat"><strong>${completed}</strong><span>حصة مكتملة</span></div>
-    <div class="card stat"><strong>${unpaid}</strong><span>حصة عليها رسوم</span></div>
-    <div class="card stat"><strong>${fmt(due)} ج.م</strong><span>رسوم مستحقة</span></div>
+    <div class="card stat"><strong>${charges.length}</strong><span>حصة عليها رسوم</span></div>
+    <div class="card stat"><strong>${money(due)}</strong><span>رسوم مستحقة</span></div>
   </div>
-  <div class="rule">النسبة من سجل المدرس: <b>${rateBps===null?'—':(rateBps/100).toFixed(0)+' بالمئة'}</b>${rateEff?' سارية من '+rateEff:''} • الحصة الأولى معفاة • الجدولة بتتوقف بعد ٣ حصص غير مسددة.</div>
+  <div class="rule">نسبتك المسجلة: <b>${rateRow?(rateRow.rate_bps/100)+'%':'—'}</b>${rateRow?' سارية من '+day(rateRow.effective_at):''} • الحصة الأولى معفاة • الجدولة بتتوقف بعد 3 حصص غير مسددة.</div>
   <div class="card"><h3>حصصي (${classes.length})</h3>
-    ${classes.map(c=>`<div class="entry"><div><b>${c.title}</b><small>${date(c.starts_at)} • ${countBy(c.id)} طالب • ${c.completed_at?'خلصت':'قادمة'}</small></div></div>`).join('')||'<p class="muted">مفيش حصص.</p>'}
+    ${classes.map(c=>`<div class="entry"><div><b>${esc(c.title)}</b><small>${date(c.starts_at)} • ${countBy(c.id)} طالب • ${c.completed_at?'خلصت':'قادمة'}</small></div></div>`).join('')||'<p class="muted">مفيش حصص.</p>'}
   </div>
   <div class="card"><h3>المحتوى</h3>
-    ${(res.data||[]).map(r=>`<div class="entry"><div><b>${r.title}</b><small>${({note:'مذكرة',homework:'واجب',video:'فيديو'})[r.kind]}</small></div><span class="tag ${r.review_state==='published'?'ok':'warn'}">${r.review_state==='published'?'منشور':'مسودة'}</span></div>`).join('')||'<p class="muted">مفيش محتوى.</p>'}
+    ${(res.data||[]).map(r=>`<div class="entry"><div><b>${esc(r.title)}</b><small>${({note:'مذكرة',homework:'واجب',video:'فيديو'})[r.kind]||r.kind}</small></div><span class="tag ${r.review_state==='published'?'ok':'warn'}">${r.review_state==='published'?'منشور':'مسودة'}</span></div>`).join('')||'<p class="muted">مفيش محتوى.</p>'}
   </div>
   <div class="card"><h3>الرسوم</h3>
-    ${charges.map(c=>`<div class="entry"><div><b>حصة ${c.ordinal}</b><small>${date(c.completed_at)} • ${(c.rate_bps/100)}%</small></div><div style="text-align:left"><b>${fmt(c.fee_cents)} ج.م</b><br><small>من ${fmt(c.gross_cents)} • صافي ${fmt(c.net_cents)}</small></div></div>`).join('')||'<p class="muted">مفيش رسوم مسجّلة.</p>'}
-  </div>`;
+    ${charges.map(c=>`<div class="entry"><div><b>حصة ${c.ordinal}</b><small>${date(c.completed_at)} • ${(c.rate_bps/100)}%</small></div><div style="text-align:left"><b>${money(c.fee_cents)}</b><br><small>من ${money(c.gross_cents)} • صافي ${money(c.net_cents)}</small></div></div>`).join('')||'<p class="muted">مفيش رسوم مسجّلة.</p>'}
+  </div>
+  ${passwordCard()}`;
+  wirePasswordCard();
 }
 
 async function studentView(p){
   const enr = await rest('hessa_enrollments?select=class_id&student_id=eq.'+p.id);
   const ids = (enr.data||[]).map(e=>e.class_id);
-  const cls = ids.length? await rest('hessa_classes?select=id,title,starts_at,completed_at,teacher_id&id=in.('+ids.join(',')+')&order=starts_at.desc') : {data:[]};
-  const res = ids.length? await rest('hessa_resources?select=class_id,title,kind,published_at&class_id=in.('+ids.join(',')+')&order=published_at.desc') : {data:[]};
+  const cls = ids.length? await rest('hessa_classes?select=id,title,starts_at,completed_at&id=in.('+ids.join(',')+')&order=starts_at.desc') : {data:[]};
+  const res = ids.length? await rest('hessa_resources?select=class_id,title,kind,published_at&class_id=in.('+ids.join(',')+')&review_state=eq.published&order=published_at.desc') : {data:[]};
   const classes = cls.data||[];
   el('view').innerHTML = `
   <div class="card"><h3>حصصي (${classes.length})</h3>
-    ${classes.map(c=>`<div class="entry"><div><b>${c.title}</b><small>${date(c.starts_at)} • ${c.completed_at?'خلصت':'قادمة'}</small></div></div>`).join('')||'<p class="muted">مفيش حصص مسجّلة.</p>'}
+    ${classes.map(c=>`<div class="entry"><div><b>${esc(c.title)}</b><small>${date(c.starts_at)} • ${c.completed_at?'خلصت':'قادمة'}</small></div></div>`).join('')||'<p class="muted">مفيش حصص مسجّلة.</p>'}
   </div>
   <div class="card"><h3>محتوى صفّي</h3>
-    ${(res.data||[]).map(r=>`<div class="entry"><div><b>${r.title}</b><small>${({note:'مذكرة',homework:'واجب',video:'فيديو'})[r.kind]}</small></div><span class="tag">منشور</span></div>`).join('')||'<p class="muted">مفيش محتوى منشور.</p>'}
+    ${(res.data||[]).map(r=>`<div class="entry"><div><b>${esc(r.title)}</b><small>${({note:'مذكرة',homework:'واجب',video:'فيديو'})[r.kind]||r.kind}</small></div><span class="tag">منشور</span></div>`).join('')||'<p class="muted">مفيش محتوى منشور.</p>'}
   </div>
-  <div class="rule">الطالب بيشوف حصصه والمحتوى المنشور بس. المحتوى المسودة ومحتوى مدرس تاني مش بيرجع من السيرفر أصلًا.</div>`;
+  ${passwordCard()}`;
+  wirePasswordCard();
 }
 
 async function applicantView(p){
-  const app = await rest('hessa_applications?select=subject,status,certificate_state,submitted_at,test_passed_at&applicant_id=eq.'+p.id);
+  const app = await rest('hessa_applications?select=subject,status,certificate_state,submitted_at&applicant_id=eq.'+p.id);
   const a = (app.data||[])[0];
   el('view').innerHTML = `<div class="card"><h3>طلب الانضمام</h3>
-    ${a?`<div class="entry"><div><b>${a.subject}</b><small>الحالة: ${a.status} • الشهادة: ${a.certificate_state}</small></div><span class="tag warn">${a.status==='pending'?'قيد المراجعة':a.status}</span></div>`:'<p class="muted">مفيش طلب.</p>'}
-    <p class="muted">التسجيل العام مقفول، ومفيش اعتماد مدرس حقيقي قبل قرار الإطلاق.</p></div>`;
+    ${a?`<div class="entry"><div><b>${esc(a.subject)}</b><small>الحالة: ${esc(a.status)}</small></div><span class="tag warn">${a.status==='pending'?'قيد المراجعة':esc(a.status)}</span></div>`:'<p class="muted">مفيش طلب.</p>'}
+    <p class="muted">الإدارة بتراجع الطلبات، والرد بيوصلك على واتساب.</p></div>`;
 }
-
-
-function b32(s){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits=0,val=0;const out=[];for(const ch of s.replace(/=+$/,'').toUpperCase()){const i=A.indexOf(ch);if(i<0)continue;val=(val<<5)|i;bits+=5;if(bits>=8){out.push((val>>>(bits-8))&0xff);bits-=8;}}return new Uint8Array(out);}
-async function totp(secret){const key=await crypto.subtle.importKey('raw',b32(secret),{name:'HMAC',hash:'SHA-1'},false,['sign']);const ctr=Math.floor(Date.now()/1000/30);const buf=new ArrayBuffer(8);new DataView(buf).setUint32(4,ctr);const sig=new Uint8Array(await crypto.subtle.sign('HMAC',key,buf));const o=sig[sig.length-1]&15;const code=(((sig[o]&127)<<24)|(sig[o+1]<<16)|(sig[o+2]<<8)|sig[o+3])%1000000;return String(code).padStart(6,'0');}
-async function authPost(path,body,token){const r=await fetch(C.url+'/auth/v1/'+path,{method:'POST',headers:Object.assign({},H,token?{Authorization:'Bearer '+token}:{}),body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,data:j};}
-async function rpc(fn,args){const r=await fetch(C.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({},H,{Authorization:'Bearer '+S.access_token}),body:JSON.stringify(args)});const j=await r.json().catch(()=>null);return {ok:r.ok,status:r.status,data:j};}
-const cairoDay=()=>new URLSearchParams(location.search).get('day')||new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
-function aal(){try{const p=JSON.parse(atob(S.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return p.aal||'aal1';}catch(e){return '?'}}
 
 async function adminView(p){
   const verified = aal()==='aal2';
@@ -211,16 +230,19 @@ async function adminView(p){
   const preMsg = verified ? 'الجلسة موثّقة بعاملين.' : ((pre.ok?'نجحت (مش متوقع)':((pre.data&&(pre.data.message||pre.data.hint))||('HTTP '+pre.status))));
   el('view').innerHTML = `
   <div class="card"><h3>جلسة الإدارة</h3>
-    <div class="entry"><div><b>مستوى التحقق: ${aal()}</b><small>${S.user.email}</small></div><span class="tag ${aal()==='aal2'?'ok':'warn'}">${aal()==='aal2'?'موثّق بعاملين':'عامل واحد'}</span></div>
-    <div class="rule">${verified?'الحالة: تم التحقق بكود TOTP حقيقي، والتقرير والتسوية شغالين.':'محاولة قراءة التقرير اليومي قبل العامل التاني: <b>مرفوضة</b> — '+preMsg}</div>
-    ${verified?'':'<button class="btn primary" id="mfaBtn">فعّل المصادقة الثنائية (TOTP) وأعد المحاولة</button>'}
+    <div class="entry" style="border:0"><div><b>مستوى التحقق: ${aal()}</b><small>${esc(S.user.email)}</small></div><span class="tag ${verified?'ok':'warn'}">${verified?'موثّق بعاملين':'عامل واحد'}</span></div>
+    <div class="rule">${verified?'الحالة: الجلسة موثّقة بكود TOTP، واللوحة شغالة.':'لازم تفعيل المصادقة الثنائية (TOTP) قبل أي إجراء إداري. المحاولة قبلها: <b>مرفوضة</b> — '+esc(preMsg)}</div>
+    ${verified?'':'<button class="btn primary" id="mfaBtn">فعّل المصادقة الثنائية (TOTP)</button>'}
     <p id="mfaState" class="muted"></p>
   </div>
   <div id="adminbody"></div>`;
   if(el('mfaBtn')) el('mfaBtn').addEventListener('click', ()=>runMfa());
-  if(aal()==='aal2') await adminBody();
-  else if(q.get('mfa') && !window.__mfaAuto){ window.__mfaAuto=true; await runMfa(); }
+  if(verified) await adminBody();
 }
+
+function b32(s){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits=0,val=0;const out=[];for(const ch of s.replace(/=+$/,'').toUpperCase()){const i=A.indexOf(ch);if(i<0)continue;val=(val<<5)|i;bits+=5;if(bits>=8){out.push((val>>>(bits-8))&0xff);bits-=8;}}return new Uint8Array(out);}
+async function totp(secret){const key=await crypto.subtle.importKey('raw',b32(secret),{name:'HMAC',hash:'SHA-1'},false,['sign']);const ctr=Math.floor(Date.now()/1000/30);const buf=new ArrayBuffer(8);new DataView(buf).setUint32(4,ctr);const sig=new Uint8Array(await crypto.subtle.sign('HMAC',key,buf));const o=sig[sig.length-1]&15;const code=(((sig[o]&127)<<24)|(sig[o+1]<<16)|(sig[o+2]<<8)|sig[o+3])%1000000;return String(code).padStart(6,'0');}
+async function authPost(path,body,token){const r=await fetch(C.url+'/auth/v1/'+path,{method:'POST',headers:Object.assign({},H,token?{Authorization:'Bearer '+token}:{}),body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,data:j};}
 
 async function runMfa(){
   const st = el('mfaState'); st.textContent = 'جاري التحقق بعامل TOTP…';
@@ -228,7 +250,7 @@ async function runMfa(){
   let secret, factorId;
   if(stored){ const o=JSON.parse(stored); secret=o.secret; factorId=o.id; }
   else {
-    const en = await authPost('factors',{factor_type:'totp',friendly_name:'Hessa admin test '+Date.now()},S.access_token);
+    const en = await authPost('factors',{factor_type:'totp',friendly_name:'Hessa admin'},S.access_token);
     if(!en.ok || !en.data.totp){ st.textContent = 'فشل تسجيل العامل: '+JSON.stringify(en.data).slice(0,120); return; }
     secret = en.data.totp.secret; factorId = en.data.id;
     localStorage.setItem('hessa.totp', JSON.stringify({id:factorId, secret}));
@@ -239,12 +261,7 @@ async function runMfa(){
   const ve = await authPost('factors/'+factorId+'/verify',{challenge_id:ch.data.id,code},S.access_token);
   if(!ve.ok || !ve.data.access_token){ st.textContent='فشل التحقق: '+JSON.stringify(ve.data).slice(0,140); return; }
   setSession(ve.data);
-  const card = el('view').querySelector('.card');
-  if(card){ card.querySelector('b').textContent='مستوى التحقق: '+aal(); const tg=card.querySelector('.tag'); tg.className='tag ok'; tg.textContent='موثّق بعاملين';
-    card.querySelector('.rule').innerHTML='الحالة: تم التحقق بكود TOTP حقيقي، والتقرير والتسوية شغالين.'; }
-  if(el('mfaBtn')) el('mfaBtn').remove();
-  st.textContent = 'تم التحقق بكود TOTP حقيقي (6 أرقام) — الجلسة دلوقتي '+aal();
-  await adminBody();
+  await render();
 }
 
 async function adminBody(){
@@ -254,79 +271,75 @@ async function adminBody(){
   const pay = await rest('hessa_payments?select=class_id');
   const paid = new Set((pay.data||[]).map(x=>x.class_id));
   const rows = Array.isArray(rep.data)?rep.data:[];
-  const rq = await rest('hessa_teacher_requests?select=id,full_name,subject,grades,whatsapp,email,certificate,bio&status=eq.pending&order=created_at');
-  const rqRows = Array.isArray(rq.data)?rq.data:[];
+  const rq = await rest('hessa_teacher_requests?select=id,full_name,subject,grades,whatsapp,email,certificate,bio,status,teacher_id,created_at&order=created_at');
+  const all = Array.isArray(rq.data)?rq.data:[];
+  const pending = all.filter(r=>r.status==='pending');
+  const waByTeacher = {};
+  all.forEach(r=>{ if(r.teacher_id) waByTeacher[r.teacher_id]=r.whatsapp; });
+  const teachers = await rest('hessa_profiles?select=id,display_name&role=eq.teacher&order=display_name');
+  const tlist = Array.isArray(teachers.data)?teachers.data:[];
   const unpaid = (chg.data||[]).filter(c=>!paid.has(c.class_id));
-  const money = c => (c/100).toLocaleString('ar-EG',{maximumFractionDigits:0})+' ج.م';
   el('adminbody').innerHTML = `
-  <div class="card"><h3>التقرير اليومي — ${new Date(cairoDay()).toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit',year:'numeric'})}</h3>
-    <p class="muted">توقيت القاهرة. المستحق ≠ المحصّل: عمولة مستحقة، وعمولة تم تحصيلها فعلًا.</p>
-    ${rows.map(r=>`<div class="entry" style="align-items:flex-start"><div><b>${r.teacher_name}</b><small>${r.lessons} حصة • تحصيل ${money(r.gross_cents)} • نسبة ${(r.current_rate_bps/100)}%</small><br><small>مستحق ${money(r.fees_accrued_cents)} • محصّل ${money(r.fees_received_cents)} • متأخر ${money(r.outstanding_cents)} (${r.unpaid_lessons} حصة)</small></div><span class="tag ${r.blocked?'bad':'ok'}">${r.blocked?'الجدولة متوقفة':'حساب متاح'}</span></div>`).join('')||'<p class="muted">مفيش صفوف.</p>'}
+  <div class="card"><h3>تقرير اليوم — ${day(cairoDay())}</h3>
+    <p class="muted">توقيت القاهرة. المستحق ≠ المحصّل.</p>
+    ${rows.map(r=>`<div class="entry"><div><b>${esc(r.teacher_name)}</b><small>${r.lessons} حصة • تحصيل ${money(r.gross_cents)} • نسبة ${(r.current_rate_bps/100)}%</small><br><small>مستحق ${money(r.fees_accrued_cents)} • محصّل ${money(r.fees_received_cents)} • متأخر ${money(r.outstanding_cents)} (${r.unpaid_lessons} حصة)</small></div><span class="tag ${r.blocked?'bad':'ok'}">${r.blocked?'الجدولة متوقفة':'حساب متاح'}</span></div>`).join('')||'<p class="muted">مفيش مدرسين معتمدين لسه.</p>'}
   </div>
-  <div class="card"><h3>طلبات الانضمام (${rqRows.length})</h3>
-    ${rqRows.length?rqRows.map(r=>`<div class="entry" style="align-items:flex-start"><div><b>${r.full_name} — ${r.subject}</b><small>${r.grades} • ${r.whatsapp} • ${r.email}</small><br><small>${r.certificate}</small><br><small class="muted">${r.bio}</small></div>
-      <div style="display:grid;gap:6px"><button class="btn" data-approve="${r.id}" style="width:auto">اعتماد</button><button class="btn" data-reject="${r.id}" style="width:auto">رفض</button></div></div>`).join(''):'<p class="muted">مفيش طلبات جديدة.</p>'}
+  <div class="card"><h3>طلبات الانضمام (${pending.length} جديد)</h3>
+    ${pending.length?pending.map(r=>`<div class="entry"><div><b>${esc(r.full_name)} — ${esc(r.subject)}</b><small>${esc(r.grades)} • ${esc(r.whatsapp)} • ${esc(r.email)}</small><br><small>${esc(r.certificate)}</small><br><small class="muted">${esc(r.bio)}</small><br><small class="muted">${date(r.created_at)}</small></div>
+      <div style="display:grid;gap:6px"><button class="btn sm" data-approve="${r.id}" data-wa="${esc(r.whatsapp)}">اعتماد</button><button class="btn sm" data-reject="${r.id}">رفض</button></div></div>`).join(''):'<p class="muted">مفيش طلبات جديدة.</p>'}
     <div id="credbox"></div>
   </div>
-  <div class="card"><h3>تسوية العمولة (تحتاج إدارة + عاملين)</h3>
-    ${unpaid.length?unpaid.map(c=>`<div class="entry"><div><b>حصة ${c.ordinal} • ${money(c.fee_cents)}</b><small>${c.class_id.slice(0,8)}</small></div><button class="btn" data-settle="${c.class_id}" data-fee="${c.fee_cents}" style="width:auto">تأكيد السداد</button></div>`).join(''):'<p class="muted">مفيش رسوم غير مسددة.</p>'}
+  <div class="card"><h3>المدرسين (${tlist.length})</h3>
+    ${tlist.map(t=>`<div class="entry"><div><b>${esc(t.display_name)}</b><small>${esc(waByTeacher[t.id]||'')}</small></div><button class="btn sm" data-reset="${t.id}" data-name="${esc(t.display_name)}" data-wa="${esc(waByTeacher[t.id]||'')}">كلمة سر جديدة</button></div>`).join('')||'<p class="muted">مفيش مدرسين.</p>'}
+    <div id="resetbox"></div>
+  </div>
+  <div class="card"><h3>تسوية العمولة</h3>
+    ${unpaid.length?unpaid.map(c=>`<div class="entry"><div><b>حصة ${c.ordinal} • ${money(c.fee_cents)}</b><small>${c.class_id.slice(0,8)}</small></div><button class="btn sm" data-settle="${c.class_id}" data-fee="${c.fee_cents}">تأكيد السداد</button></div>`).join(''):'<p class="muted">مفيش رسوم غير مسددة.</p>'}
     <p id="settleState" class="muted"></p>
   </div>`;
-  const fnCall = async (action, id, note) => {
-    const r = await fetch(C.url+'/functions/v1/hessa-admin',{method:'POST',headers:Object.assign({},H,{Authorization:'Bearer '+S.access_token}),body:JSON.stringify({action,request_id:id,note})});
-    return {ok:r.ok, status:r.status, data: await r.json().catch(()=>null)};
-  };
+
   for(const b of el('adminbody').querySelectorAll('[data-approve]')) b.addEventListener('click', async ()=>{
+    b.disabled = true;
     const box=el('credbox'); box.innerHTML='<p class="muted">جاري الاعتماد…</p>';
-    const r = await fnCall('approve', b.dataset.approve);
+    const r = await adminFn({action:'approve', request_id:b.dataset.approve});
     if(r.ok && r.data && r.data.password){
-      box.innerHTML = `<div class="rule">اتعتمد. بيانات الدخول بتظهر مرة واحدة — ابعتاها للمدرس على واتساب.</div>
-        <div class="cred">${r.data.login_email}<br>${r.data.password}</div>
-        <p class="muted">الدفعة: ${r.data.cohort} • النسبة المسجلة: ${(r.data.rate_bps/100)}%</p>`;
-    } else { box.innerHTML = '<p class="muted">مرفوض: '+((r.data&&(r.data.error||r.data.detail))||r.status)+'</p>'; }
-    await adminBody();
-    if(r.ok && r.data && r.data.password){ el('credbox').innerHTML = box.innerHTML; }
+      box.innerHTML = credBox('تم الاعتماد — بيانات الدخول', r.data.login_email, r.data.password, b.dataset.wa)
+        + `<p class="muted">النسبة المسجلة: ${r.data.rate_bps!=null?(r.data.rate_bps/100)+'%':'—'}</p>`;
+      wireCopy(box);
+      const row = b.closest('.entry'); if(row) row.remove();
+    } else { box.innerHTML = '<p class="muted">مرفوض: '+esc((r.data&&(r.data.error||r.data.detail))||r.status)+'</p>'; b.disabled=false; }
   });
   for(const b of el('adminbody').querySelectorAll('[data-reject]')) b.addEventListener('click', async ()=>{
+    if(!confirm('تأكيد رفض الطلب؟')) return;
     const box=el('credbox'); box.innerHTML='<p class="muted">جاري الرفض…</p>';
-    const r = await fnCall('reject', b.dataset.reject, 'مرفوض من لوحة الإدارة');
-    box.innerHTML = r.ok ? '<p class="muted">تم الرفض.</p>' : '<p class="muted">مرفوض: '+r.status+'</p>';
+    const r = await adminFn({action:'reject', request_id:b.dataset.reject, note:'مرفوض من لوحة الإدارة'});
+    box.innerHTML = r.ok ? '<p class="muted">تم الرفض.</p>' : '<p class="muted">مرفوض: '+esc(r.status)+'</p>';
     await adminBody();
   });
+  for(const b of el('adminbody').querySelectorAll('[data-reset]')) b.addEventListener('click', async ()=>{
+    if(!confirm('توليد كلمة سر جديدة لـ '+b.dataset.name+'؟ كلمة السر القديمة هتبطل.')) return;
+    b.disabled = true;
+    const box=el('resetbox'); box.innerHTML='<p class="muted">جاري التوليد…</p>';
+    const r = await adminFn({action:'reset_password', teacher_id:b.dataset.reset});
+    if(r.ok && r.data && r.data.password){
+      box.innerHTML = credBox('كلمة سر جديدة — '+b.dataset.name, r.data.login_email, r.data.password, b.dataset.wa);
+      wireCopy(box);
+    } else { box.innerHTML = '<p class="muted">مرفوض: '+esc((r.data&&(r.data.error||r.data.detail))||r.status)+'</p>'; b.disabled=false; }
+  });
   for(const b of el('adminbody').querySelectorAll('[data-settle]')) b.addEventListener('click', async ()=>{
-    const ref = 'HESSA-TEST-'+b.dataset.settle.slice(0,8);
+    const ref = 'HESSA-'+b.dataset.settle.slice(0,8);
     const r = await rpc('hessa_confirm_settlement',{p_class_id:b.dataset.settle,p_amount_cents:Number(b.dataset.fee),p_evidence_ref:ref});
     el('settleState').textContent = r.ok ? ('تم تأكيد السداد بمرجع '+ref) : ('مرفوض: '+((r.data&&r.data.message)||r.status));
     if(r.ok) await adminBody();
   });
-  if(q.get('settle')){
-    const first = unpaid[0];
-    if(first){ const ref='HESSA-TEST-'+first.class_id.slice(0,8);
-      const r = await rpc('hessa_confirm_settlement',{p_class_id:first.class_id,p_amount_cents:first.fee_cents,p_evidence_ref:ref});
-      window.__settle = r.ok? ('تم تأكيد السداد بمرجع '+ref) : ('مرفوض: '+((r.data&&r.data.message)||r.status));
-      await adminBody(); el('settleState').textContent = window.__settle;
-    }
-  }
- }catch(e){ el('adminbody').innerHTML = '<div class="card"><h3>خطأ</h3><p class="muted">'+String((e&&e.message)||e)+'</p></div>'; }
+ }catch(e){ el('adminbody').innerHTML = '<div class="card"><h3>خطأ</h3><p class="muted">'+esc((e&&e.message)||e)+'</p></div>'; }
 }
 
-async function runIsolation(){
-  const box = el('isoresults'); box.innerHTML = '<p class="muted">جاري التنفيذ…</p>';
-  const tests = [
-    {t:'حصص مدرس تاني (بالـID)', p:'hessa_classes?select=id,title,teacher_id&teacher_id=eq.'+C.otherTeacherId, leak:d=>d.length>0},
-    {t:'رسوم مدرس تاني', p:'hessa_charges?select=teacher_id,gross_cents,fee_cents&teacher_id=eq.'+C.otherTeacherId, leak:d=>d.length>0},
-    {t:'ملف شخصي لمدرس تاني', p:'hessa_profiles?select=id,display_name,role&id=eq.'+C.otherTeacherId, leak:d=>d.length>0},
-    {t:'محاولة كتابة صف مباشرة في الجدول', p:'hessa_classes', method:'POST', body:JSON.stringify({teacher_id:C.otherTeacherId,title:'محاولة كتابة',starts_at:new Date().toISOString()}), leak:()=>false}
-  ];
-  const out = [];
-  for(const x of tests){
-    const r = await rest(x.p, x.method?{method:x.method,body:x.body,headers:{'Prefer':'return=representation'}}:{});
-    const rows = Array.isArray(r.data)?r.data.length:0;
-    const blocked = x.method==='POST' ? !r.ok : (r.ok && rows===0);
-    const leaked = x.leak && Array.isArray(r.data) && x.leak(r.data);
-    out.push({t:x.t, status:r.status, rows, blocked, leaked, msg:(!r.ok && r.data && (r.data.message||r.data.hint))||''});
-  }
-  box.innerHTML = out.map(o=>`<div class="result"><span class="t">${o.t}<br><small class="muted">HTTP ${o.status} • صفوف: ${o.rows}${o.msg?' • '+o.msg.slice(0,60):''}</small></span><span class="tag ${o.leaked?'bad':(o.blocked?'ok':'warn')}">${o.leaked?'تسريب!':(o.blocked?'مرفوض':'رجع بيانات')}</span></div>`).join('');
+function wireCopy(scope){
+  for(const b of scope.querySelectorAll('[data-copy]')) b.addEventListener('click', async ()=>{
+    try{ await navigator.clipboard.writeText(b.dataset.copy); b.textContent='اتنسخت'; }
+    catch(e){ b.textContent='انسخها يدوي'; }
+  });
 }
 
 el('form').addEventListener('submit', async e=>{
@@ -334,7 +347,8 @@ el('form').addEventListener('submit', async e=>{
   try{ await signIn(el('email').value.trim(), el('pw').value); }
   catch(ex){ el('err').textContent = 'الدخول فشل: '+ex.message; }
 });
-el('applybtn').addEventListener('click', ()=>{ el('applybox').hidden=false; el('applybtn').hidden=true; });
+el('applybtn').addEventListener('click', ()=>{ el('applybox').hidden=false; el('landing').hidden=true; window.scrollTo(0,0); });
+el('applyback').addEventListener('click', ()=>{ el('applybox').hidden=true; el('landing').hidden=false; });
 el('applyform').addEventListener('submit', async e=>{
   e.preventDefault();
   const f=new FormData(e.target), msg=el('applymsg');
@@ -347,9 +361,7 @@ el('applyform').addEventListener('submit', async e=>{
     else { msg.textContent='مرفوض: '+((j&&j.message)||('HTTP '+r.status)); }
   }catch(ex){ msg.textContent='مشكلة في الاتصال، جرّب تاني.'; }
 });
-el('out').addEventListener('click', async ()=>{ await auth('logout',{}).catch(()=>{}); setSession(null); location.reload(); });
-el('runiso').addEventListener('click', runIsolation);
+el('out').addEventListener('click', async ()=>{ await auth('logout',{}).catch(()=>{}); setSession(null); el('view').innerHTML=''; await render(); });
 
-// Restore an existing session on reload.
 (async()=>{ if(S){ await render(); } })();
 </script></body></html>
