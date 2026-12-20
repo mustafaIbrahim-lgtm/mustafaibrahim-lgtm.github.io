@@ -142,10 +142,20 @@ async function render(){
   el('who').textContent = p.display_name;
   el('rolesub').textContent = ROLES[p.role]+' • '+S.user.email;
   el('envtag').textContent = ROLES[p.role]; el('envtag').className='tag ok';
-  if(p.role==='teacher') await teacherView(p);
-  else if(p.role==='student') await studentView(p);
-  else if(p.role==='applicant') await applicantView(p);
-  else await adminView(p);
+  const draw = async ()=>{
+    if(p.role==='teacher') await teacherView(p);
+    else if(p.role==='student') await studentView(p);
+    else if(p.role==='applicant') await applicantView(p);
+    else await adminView(p);
+  };
+  try{ await draw(); }
+  catch(e){
+    try{ await new Promise(r=>setTimeout(r,700)); await draw(); }
+    catch(e2){
+      el('view').innerHTML = '<div class="card"><h3>حصلت مشكلة في تحميل الشاشة</h3><p class="muted">'+esc(String((e2&&e2.message)||e2))+'</p><button class="btn" id="reloadv">جرّب تاني</button></div>';
+      const rb = el('reloadv'); if(rb) rb.addEventListener('click', ()=>render());
+    }
+  }
 }
 
 function passwordCard(){
