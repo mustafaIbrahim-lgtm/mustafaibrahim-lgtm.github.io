@@ -178,7 +178,7 @@ function wirePasswordCard(){
 
 async function teacherView(p){
   const acct = await rest('hessa_teacher_accounts?select=completed_count,locked_at&teacher_id=eq.'+p.id);
-  const cls = await rest('hessa_classes?select=id,title,starts_at,completed_at&teacher_id=eq.'+p.id+'&order=starts_at.desc');
+  const cls = await rest('hessa_classes?select=id,title,starts_at,completed_at,price_cents&teacher_id=eq.'+p.id+'&order=starts_at.desc');
   const classes = cls.data||[];
   const ids = classes.map(c=>c.id);
   const enr = ids.length? await rest('hessa_enrollments?select=class_id,student_id&class_id=in.('+ids.join(',')+')') : {data:[]};
