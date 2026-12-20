@@ -181,11 +181,22 @@ async function teacherView(p){
   const completed = (acct.data&&acct.data[0])?acct.data[0].completed_count:0;
   const rateRow = (rate.data&&rate.data[0])||null;
   const countBy = cid => (enr.data||[]).filter(e=>e.class_id===cid).length;
+  const publishedCount = (res.data||[]).filter(r=>r.review_state==='published').length;
+  const pts = completed*10 + students.length*5 + publishedCount*3;
+  const levels = [{n:'مبتدئ',min:0},{n:'نشيط',min:50},{n:'محترف',min:150},{n:'سفير',min:300}];
+  let lvl = levels[0]; for(const L of levels){ if(pts>=L.min) lvl = L; }
+  const nextLvl = levels.find(L=>L.min>pts) || null;
+  const pct = nextLvl ? Math.min(100, Math.round(((pts-lvl.min)/(nextLvl.min-lvl.min))*100)) : 100;
   el('view').innerHTML = `
   <div class="grid">
     <div class="card stat"><strong>${completed}</strong><span>حصة مكتملة</span></div>
     <div class="card stat"><strong>${charges.length}</strong><span>حصة عليها رسوم</span></div>
     <div class="card stat"><strong>${money(due)}</strong><span>رسوم مستحقة</span></div>
+  </div>
+  <div class="card"><h3>نقاطي وبونصي</h3>
+    <div class="entry"><div><b>${pts} نقطة</b><small>مستواك: ${lvl.n}${nextLvl?' • فاضل '+(nextLvl.min-pts)+' نقطة لمستوى '+nextLvl.n:' • وصلت أعلى مستوى'}</small></div><span class="tag ok">${lvl.n}</span></div>
+    <div style="height:10px;background:#eee7ff;border-radius:6px;overflow:hidden;margin:10px 0"><div style="height:100%;width:${pct}%;background:#6b46c1"></div></div>
+    <div class="rule">إزاي بتتحسب: ١٠ نقاط لكل حصة مكتملة • ٥ نقاط لكل طالب • ٣ نقاط لكل محتوى منشور. البونص بيتحدد من الإدارة على أساس النقاط ومستواك.</div>
   </div>
   <div class="rule">نسبتك المسجلة: <b>${rateRow?(rateRow.rate_bps/100)+'%':'—'}</b>${rateRow?' سارية من '+day(rateRow.effective_at):''} • الحصة الأولى معفاة • الجدولة بتتوقف بعد 3 حصص غير مسددة.</div>
   <div class="card"><h3>حصصي (${classes.length})</h3>
