@@ -122,6 +122,28 @@ async function adminFn(body){
   const r = await fetch(C.url+'/functions/v1/hessa-admin',{method:'POST',headers:Object.assign({},H,{Authorization:'Bearer '+S.access_token}),body:JSON.stringify(body)});
   return {ok:r.ok, status:r.status, data: await r.json().catch(()=>null)};
 }
+async function uploadProof(file, paymentId){
+  const ext = (String(file.name||'').split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5) || 'jpg';
+  const path = S.user.id + '/' + paymentId + '-' + Date.now() + '.' + ext;
+  const r = await fetch(C.url + '/storage/v1/object/hessa-proofs/' + path, {
+    method: 'POST',
+    headers: Object.assign({}, H, { Authorization: 'Bearer ' + S.access_token, 'content-type': file.type || 'image/jpeg' }),
+    body: file
+  });
+  if(!r.ok) return { ok: false, status: r.status };
+  const a = await rpc('hessa_attach_proof', { p_payment_id: paymentId, p_path: path });
+  return { ok: !!(a.ok && a.data && a.data.ok), status: a.status };
+}
+async function proofUrl(path){
+  const r = await fetch(C.url + '/storage/v1/object/sign/hessa-proofs/' + path, {
+    method: 'POST',
+    headers: Object.assign({}, H, { Authorization: 'Bearer ' + S.access_token, 'content-type': 'application/json' }),
+    body: JSON.stringify({ expiresIn: 600 })
+  });
+  const j = await r.json().catch(()=>null);
+  if(r.ok && j && j.signedURL) return C.url + '/storage/v1' + j.signedURL;
+  return null;
+}
 function setSession(s){ S=s; if(s) localStorage.setItem('hessa.s',JSON.stringify(s)); else localStorage.removeItem('hessa.s'); }
 function aal(){ try{ const p=JSON.parse(atob(S.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); return p.aal||'aal1'; }catch(e){ return '?' } }
 
@@ -393,7 +415,7 @@ async function studentView(p){
   const cls = ids.length? await rest('hessa_classes?select=id,title,starts_at,completed_at&id=in.('+ids.join(',')+')&order=starts_at.desc') : {data:[]};
   const res = ids.length? await rest('hessa_resources?select=class_id,title,kind,published_at&class_id=in.('+ids.join(',')+')&review_state=eq.published&order=published_at.desc') : {data:[]};
   const open = await rest('hessa_open_classes?select=id,title,starts_at,price_cents,teacher_name,subject&order=starts_at');
-  const pay = await rest('hessa_student_payments?select=id,class_id,amount_cents,status,created_at,note&order=created_at.desc');
+  const pay = await rest('hessa_student_payments?select=id,class_id,amount_cents,status,created_at,note,proof_path&order=created_at.desc');
   const classes = cls.data||[];
   const mine = pay.data||[];
   const enrolled = new Set(ids);
@@ -408,7 +430,9 @@ async function studentView(p){
     <div id="paybox"></div>
   </div>
   <div class="card"><h3>مدفوعاتي (${mine.length})</h3>
-    ${mine.map(x=>`<div class="entry"><div><b>${esc(titleOf(x.class_id))}</b><small>${money(x.amount_cents)} • ${date(x.created_at)}</small>${x.note?'<br><small class="muted">'+esc(x.note)+'</small>':''}</div>${statusTag(x.status)}</div>`).join('')||'<p class="muted">مفيش مدفوعات لسه.</p>'}
+    ${mine.map(x=>`<div class="entry"><div><b>${esc(titleOf(x.class_id))}</b><small>${money(x.amount_cents)} • ${date(x.created_at)}</small>${x.note?'<br><small class="muted">'+esc(x.note)+'</small>':''}${x.proof_path?'<br><small class="muted">فيه صورة إثبات مرفوعة</small>':''}</div><div style="display:grid;gap:6px">${statusTag(x.status)}${(x.status==='pending' && !x.proof_path)?`<button class="btn sm" data-proof="${x.id}">أرفق صورة التحويل</button>`:''}</div></div>`).join('')||'<p class="muted">مفيش مدفوعات لسه.</p>'}
+    <input type="file" id="prooffile" accept="image/*" hidden>
+    <p id="proofmsg" class="muted"></p>
   </div>
   <div class="card"><h3>حصصي (${classes.length})</h3>
     ${classes.map(c=>`<div class="entry"><div><b>${esc(c.title)}</b><small>${date(c.starts_at)} • ${c.completed_at?'خلصت':'قادمة'}</small></div></div>`).join('')||'<p class="muted">مفيش حصص مسجّلة.</p>'}
@@ -435,6 +459,23 @@ async function studentView(p){
       if(r.ok && r.data && r.data.ok){ await render(); }
       else { m.textContent = 'مرفوض: ' + esc((r.data && r.data.error) || r.status); }
     });
+  });
+  let proofTarget = null;
+  const fileInput = el('prooffile');
+  for(const b of el('view').querySelectorAll('[data-proof]')) b.addEventListener('click', ()=>{
+    proofTarget = b.dataset.proof;
+    el('proofmsg').textContent = '';
+    fileInput.value = '';
+    fileInput.click();
+  });
+  if(fileInput) fileInput.addEventListener('change', async ()=>{
+    const f = fileInput.files && fileInput.files[0];
+    if(!f || !proofTarget) return;
+    if(f.size > 5*1024*1024){ el('proofmsg').textContent = 'الصورة كبيرة — أقصى حجم 5 ميجا.'; return; }
+    el('proofmsg').textContent = 'جاري الرفع…';
+    const up = await uploadProof(f, proofTarget);
+    if(up.ok){ el('proofmsg').textContent = 'اترفعت. هتظهر للإدارة مع الدفعة.'; setTimeout(()=>render(), 700); }
+    else { el('proofmsg').textContent = 'الرفع فشل (' + up.status + '). جرّب صورة أصغر أو صيغة تانية.'; }
   });
 }
 
@@ -499,7 +540,7 @@ async function adminBody(){
   const waByTeacher = {};
   all.forEach(r=>{ if(r.teacher_id) waByTeacher[r.teacher_id]=r.whatsapp; });
   const teachers = await rest('hessa_profiles?select=id,display_name,wallet_number&role=eq.teacher&order=display_name');
-  const sp = await rest('hessa_student_payments?select=id,class_id,student_id,teacher_id,amount_cents,sender_number,tx_ref,status,net_cents,fee_cents,payout_at,created_at&order=created_at.desc');
+  const sp = await rest('hessa_student_payments?select=id,class_id,student_id,teacher_id,amount_cents,sender_number,tx_ref,status,net_cents,fee_cents,payout_at,created_at,proof_path&order=created_at.desc');
   const spRows = Array.isArray(sp.data)?sp.data:[];
   const pendPay = spRows.filter(x=>x.status==='pending');
   const openPay = spRows.filter(x=>x.status==='confirmed' && !x.payout_at);
@@ -514,6 +555,9 @@ async function adminBody(){
   const tlist = Array.isArray(teachers.data)?teachers.data:[];
   const unpaid = (chg.data||[]).filter(c=>!paid.has(c.class_id));
   el('adminbody').innerHTML = `
+  <div class="card" style="${pendPay.length?'background:#fff4e5;border-color:#f0c48a':''}"><h3>عندك ${pendPay.length} ${pendPay.length===1?'دفعة مستنية':'دفعة مستنية'} تأكيد</h3>
+    <p class="muted">${pendPay.length?'راجع التحويلات تحت وأكّدها عشان الحصص تتفتح للطلبة.':'مفيش حاجة مستنية منك دلوقتي.'}</p>
+  </div>
   <div class="card"><h3>تقرير اليوم — ${day(cairoDay())}</h3>
     <p class="muted">توقيت القاهرة. المستحق ≠ المحصّل.</p>
     ${rows.map(r=>`<div class="entry"><div><b>${esc(r.teacher_name)}</b><small>${r.lessons} حصة • تحصيل ${money(r.gross_cents)} • نسبة ${(r.current_rate_bps/100)}%</small><br><small>مستحق ${money(r.fees_accrued_cents)} • محصّل ${money(r.fees_received_cents)} • متأخر ${money(r.outstanding_cents)} (${r.unpaid_lessons} حصة)</small></div><span class="tag ${r.blocked?'bad':'ok'}">${r.blocked?'الجدولة متوقفة':'حساب متاح'}</span></div>`).join('')||'<p class="muted">مفيش مدرسين معتمدين لسه.</p>'}
@@ -528,7 +572,7 @@ async function adminBody(){
     <div id="resetbox"></div>
   </div>
   <div class="card"><h3>مدفوعات بانتظار التأكيد (${pendPay.length})</h3>
-    ${pendPay.length?pendPay.map(x=>`<div class="entry"><div><b>${money(x.amount_cents)} — ${esc(stName[x.student_id]||'طالب')}</b><small>${esc(cName[x.class_id]||'حصة')} • ${date(x.created_at)}</small><br><small class="muted" dir="ltr">محوّل: ${esc(x.sender_number)} • عملية: ${esc(x.tx_ref)}</small></div><div style="display:grid;gap:6px"><button class="btn sm" data-payok="${x.id}">تأكيد</button><button class="btn sm" data-payno="${x.id}">رفض</button></div></div>`).join(''):'<p class="muted">مفيش مدفوعات مستنية.</p>'}
+    ${pendPay.length?pendPay.map(x=>`<div class="entry"><div><b>${money(x.amount_cents)} — ${esc(stName[x.student_id]||'طالب')}</b><small>${esc(cName[x.class_id]||'حصة')} • ${date(x.created_at)}</small><br><small class="muted" dir="ltr">محوّل: ${esc(x.sender_number)} • عملية: ${esc(x.tx_ref)}</small></div><div style="display:grid;gap:6px">${x.proof_path?`<button class="btn sm" data-viewproof="${esc(x.proof_path)}">شوف صورة الإثبات</button>`:'<small class="muted">مفيش صورة إثبات</small>'}<button class="btn sm" data-payok="${x.id}">تأكيد</button><button class="btn sm" data-payno="${x.id}">رفض</button></div></div>`).join(''):'<p class="muted">مفيش مدفوعات مستنية.</p>'}
     <div id="payact"></div>
   </div>
   <div class="card"><h3>مستحقات المدرسين</h3>
@@ -557,6 +601,12 @@ async function adminBody(){
     const r = await adminFn({action:'reject', request_id:b.dataset.reject, note:'مرفوض من لوحة الإدارة'});
     box.innerHTML = r.ok ? '<p class="muted">تم الرفض.</p>' : '<p class="muted">مرفوض: '+esc(r.status)+'</p>';
     await adminBody();
+  });
+  for(const b of el('adminbody').querySelectorAll('[data-viewproof]')) b.addEventListener('click', async ()=>{
+    const box = el('payact'); box.innerHTML = '<p class="muted">جاري تجهيز الصورة…</p>';
+    const u = await proofUrl(b.dataset.viewproof);
+    if(u){ box.innerHTML = '<p class="muted">اتفتحت في تاب جديد.</p>'; window.open(u, '_blank', 'noopener'); }
+    else { box.innerHTML = '<p class="muted">مش قادر أفتح الصورة.</p>'; }
   });
   for(const b of el('adminbody').querySelectorAll('[data-payok]')) b.addEventListener('click', async ()=>{
     if(!confirmOnce(b,'هيتأكد الدفع وتتفتح الحصة للطالب — اضغط تاني')) return;
