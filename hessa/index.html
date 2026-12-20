@@ -175,6 +175,9 @@ async function teacherView(p){
   const chg = await rest('hessa_charges?select=class_id,ordinal,gross_cents,fee_cents,net_cents,rate_bps,completed_at&teacher_id=eq.'+p.id+'&order=ordinal');
   const rate = await rest('hessa_rate_history?select=rate_bps,effective_at&teacher_id=eq.'+p.id+'&order=effective_at.desc');
   const st = await rest('hessa_my_students?select=student_id,display_name&order=display_name');
+  let mine = {subject:'',grades:'',certificate:'',bio:''};
+  try{ const pr = await rest('hessa_teacher_requests?select=subject,grades,certificate,bio&teacher_id=eq.'+p.id);
+    if(pr.ok && pr.data && pr.data[0]) mine = pr.data[0]; }catch(e){}
   const students = st.data||[];
   const charges = chg.data||[];
   const due = charges.reduce((a,c)=>a+c.fee_cents,0);
@@ -204,6 +207,17 @@ async function teacherView(p){
     <div style="height:8px"></div>
     <p>لعبة مراجعة: اكتب أسئلتك وإجاباتها، واللعبة تسأل الطالب وتصحح له.</p>
     <a class="btn" href="./game.html" target="_blank" rel="noopener">افتح لعبة المراجعة</a>
+  </div>
+  <div class="card"><h3>ملفي العام</h3>
+    <p>اللي تكتبه هنا بيظهر على صفحتك العامة اللي بتظهر في نتائج بحث جوجل.</p>
+    <label>المواد<input id="pfsub" maxlength="120" value="${esc(mine.subject||'')}" placeholder="مثال: رياضيات، علوم"></label>
+    <label>الصفوف<input id="pfgrades" maxlength="120" value="${esc(mine.grades||'')}" placeholder="مثال: أولى وتانية إعدادي"></label>
+    <label>الشهادة<input id="pfcert" maxlength="200" value="${esc(mine.certificate||'')}" placeholder="مثال: بكالوريوس تربية — عين شمس"></label>
+    <label>نبذة عنك<textarea id="pfbio" maxlength="800" placeholder="اكتب في سطرين عن أسلوبك وخبرتك.">${esc(mine.bio||'')}</textarea></label>
+    <button class="btn primary" id="pfsave">حفظ الملف</button>
+    <div style="height:8px"></div>
+    <a class="btn" href="./teacher.html?t=${p.id}" target="_blank" rel="noopener">شوف صفحتك العامة</a>
+    <p id="pfmsg" class="muted"></p>
   </div>
   <div class="rule">نسبتك المسجلة: <b>${rateRow?(rateRow.rate_bps/100)+'%':'—'}</b>${rateRow?' سارية من '+day(rateRow.effective_at):''} • الحصة الأولى معفاة • الجدولة بتتوقف بعد 3 حصص غير مسددة.</div>
   <div class="card"><h3>حصصي (${classes.length})</h3>
@@ -235,6 +249,12 @@ async function teacherView(p){
   </div>
   ${passwordCard()}`;
   wirePasswordCard();
+  el('pfsave').addEventListener('click', async ()=>{
+    const m = el('pfmsg'); m.textContent = 'جاري الحفظ…';
+    const r = await rpc('hessa_save_profile',{p_subject:el('pfsub').value, p_grades:el('pfgrades').value, p_certificate:el('pfcert').value, p_bio:el('pfbio').value});
+    if(r.ok && r.data && r.data.ok){ m.textContent = 'اتحفظ. صفحتك العامة اتحدثت.'; }
+    else { m.textContent = 'مرفوض: ' + esc((r.data && r.data.error) || r.status); }
+  });
   el('clbtn').addEventListener('click', async ()=>{
     const m = el('clmsg'); const t = el('cltitle').value.trim(); const v = el('clstart').value;
     if(t.length < 3 || !v){ m.textContent = 'اكتب عنوان الحصة والميعاد.'; return; }
