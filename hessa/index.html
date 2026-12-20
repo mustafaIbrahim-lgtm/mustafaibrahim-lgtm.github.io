@@ -303,10 +303,10 @@ async function adminBody(){
     const box=el('credbox'); box.innerHTML='<p class="muted">جاري الاعتماد…</p>';
     const r = await adminFn({action:'approve', request_id:b.dataset.approve});
     if(r.ok && r.data && r.data.password){
-      box.innerHTML = credBox('تم الاعتماد — بيانات الدخول', r.data.login_email, r.data.password, b.dataset.wa)
+      const html = credBox('تم الاعتماد — بيانات الدخول', r.data.login_email, r.data.password, b.dataset.wa)
         + `<p class="muted">النسبة المسجلة: ${r.data.rate_bps!=null?(r.data.rate_bps/100)+'%':'—'}</p>`;
-      wireCopy(box);
-      const row = b.closest('.entry'); if(row) row.remove();
+      await adminBody();
+      const nb = el('credbox'); if(nb){ nb.innerHTML = html; wireCopy(nb); }
     } else { box.innerHTML = '<p class="muted">مرفوض: '+esc((r.data&&(r.data.error||r.data.detail))||r.status)+'</p>'; b.disabled=false; }
   });
   for(const b of el('adminbody').querySelectorAll('[data-reject]')) b.addEventListener('click', async ()=>{
