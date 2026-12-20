@@ -84,6 +84,7 @@ const C = window.HESSA_CONFIG;
 const H = {'apikey':C.key,'content-type':'application/json'};
 let S = JSON.parse(localStorage.getItem('hessa.s')||'null');
 const el = id => document.getElementById(id);
+const PAY_WALLET = '01027929975';
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = c => (c/100).toLocaleString('ar-EG',{maximumFractionDigits:0})+' ج.م';
 const date = s => new Date(s).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});
@@ -185,6 +186,12 @@ async function teacherView(p){
   const chg = await rest('hessa_charges?select=class_id,ordinal,gross_cents,fee_cents,net_cents,rate_bps,completed_at&teacher_id=eq.'+p.id+'&order=ordinal');
   const rate = await rest('hessa_rate_history?select=rate_bps,effective_at&teacher_id=eq.'+p.id+'&order=effective_at.desc');
   const st = await rest('hessa_my_students?select=student_id,display_name&order=display_name');
+  const minePay = await rest('hessa_student_payments?select=id,class_id,student_id,amount_cents,fee_cents,net_cents,status,payout_at,created_at&teacher_id=eq.'+p.id+'&status=eq.confirmed&order=created_at.desc');
+  const payRows = minePay.data||[];
+  const owed = payRows.filter(x=>!x.payout_at).reduce((a,x)=>a+(x.net_cents||0),0);
+  const paidOut = payRows.filter(x=>x.payout_at).reduce((a,x)=>a+(x.net_cents||0),0);
+  let wallet = '';
+  try{ const w = await rest('hessa_profiles?select=wallet_number&id=eq.'+p.id); if(w.ok && w.data && w.data[0]) wallet = w.data[0].wallet_number||''; }catch(e){}
   let mine = {subject:'',grades:'',certificate:'',bio:''};
   try{ const pr = await rest('hessa_teacher_requests?select=subject,grades,certificate,bio&teacher_id=eq.'+p.id);
     if(pr.ok && pr.data && pr.data[0]) mine = pr.data[0]; }catch(e){}
@@ -218,6 +225,21 @@ async function teacherView(p){
     <p>لعبة مراجعة: اكتب أسئلتك وإجاباتها، واللعبة تسأل الطالب وتصحح له.</p>
     <a class="btn" href="./game.html" target="_blank" rel="noopener">افتح لعبة المراجعة</a>
   </div>
+  <div class="card"><h3>مستحقاتي</h3>
+    <div class="grid">
+      <div class="card stat" style="margin:0"><strong>${money(owed)}</strong><span>مستحق لسه</span></div>
+      <div class="card stat" style="margin:0"><strong>${money(paidOut)}</strong><span>اتحوّل قبل كده</span></div>
+      <div class="card stat" style="margin:0"><strong>${payRows.length}</strong><span>حصة مدفوعة</span></div>
+    </div>
+    <div class="rule">الطالب بيدفع للمنصة، والمنصة بتخصم النسبة (${rateRow?(rateRow.rate_bps/100)+'%':'15%'}) والباقي بيبقى مستحق لك. التحويل بيتم بعد تأكيد الدفع من الإدارة، ومفيش تحويل أوتوماتيك.</div>
+    ${payRows.slice(0,8).map(x=>`<div class="entry"><div><b>${money(x.net_cents||0)}</b><small>${date(x.created_at)} • من ${money(x.amount_cents)} بعد خصم ${money(x.fee_cents||0)}</small></div><span class="tag ${x.payout_at?'ok':'warn'}">${x.payout_at?'اتحوّل':'لسه'}</span></div>`).join('')||'<p class="muted">مفيش مدفوعات مؤكدة لسه.</p>'}
+  </div>
+  <div class="card"><h3>رقم محفظتي للتحويل</h3>
+    <p class="muted">الإدارة بتحوّل مستحقاتك على الرقم ده (فودافون كاش أو أي محفظة).</p>
+    <label>رقم المحفظة<input id="walnum" dir="ltr" inputmode="numeric" maxlength="15" value="${esc(wallet)}" placeholder="01xxxxxxxxx"></label>
+    <button class="btn primary" id="walsave">حفظ الرقم</button>
+    <p id="walmsg" class="muted"></p>
+  </div>
   <div class="card"><h3>ملفي العام</h3>
     <p>اللي تكتبه هنا بيظهر على صفحتك العامة اللي بتظهر في نتائج بحث جوجل.</p>
     <label>المواد<input id="pfsub" maxlength="120" value="${esc(mine.subject||'')}" placeholder="مثال: رياضيات، علوم"></label>
@@ -232,7 +254,9 @@ async function teacherView(p){
   <div class="rule">نسبتك المسجلة: <b>${rateRow?(rateRow.rate_bps/100)+'%':'—'}</b>${rateRow?' سارية من '+day(rateRow.effective_at):''} • الحصة الأولى معفاة • الجدولة بتتوقف بعد 3 حصص غير مسددة.</div>
   <div class="card"><h3>حصصي (${classes.length})</h3>
     ${classes.map(c=>{const started = new Date(c.starts_at) <= new Date(); const rec = charges.some(x=>x.class_id===c.id);
-      return `<div class="entry"><div><b>${esc(c.title)}</b><small>${date(c.starts_at)} • ${countBy(c.id)} طالب • ${c.completed_at?'خلصت':(started?'جاهزة للتسجيل':'قادمة')}</small></div>${(!c.completed_at && started && !rec)?`<button class="btn sm" data-rec="${c.id}">تسجيل الحصة</button>`:''}</div>`;}).join('')||'<p class="muted">مفيش حصص.</p>'}
+      const price = Number(c.price_cents||0);
+      return `<div class="entry"><div><b>${esc(c.title)}</b><small>${date(c.starts_at)} • ${countBy(c.id)} طالب • ${c.completed_at?'خلصت':(started?'جاهزة للتسجيل':'قادمة')} • ${price>0?'سعرها '+money(price):'مفيش سعر'}</small></div><div style="display:grid;gap:6px">${(!c.completed_at && started && !rec)?`<button class="btn sm" data-rec="${c.id}">تسجيل الحصة</button>`:''}${price>0?'':`<button class="btn sm" data-price="${c.id}">حدد السعر</button>`}</div></div>`;}).join('')||'<p class="muted">مفيش حصص.</p>'}
+    <div id="pricebox"></div>
     <div id="recbox"></div>
   </div>
   <div class="card"><h3>المحتوى</h3>
@@ -259,6 +283,24 @@ async function teacherView(p){
   </div>
   ${passwordCard()}`;
   wirePasswordCard();
+  el('walsave').addEventListener('click', async ()=>{
+    const m = el('walmsg'); m.textContent = 'جاري الحفظ…';
+    const r = await rpc('hessa_set_wallet',{p_wallet: el('walnum').value});
+    m.textContent = (r.ok && r.data && r.data.ok) ? 'اتحفظ.' : 'مرفوض: ' + esc((r.data && r.data.error) || r.status);
+  });
+  for(const b of el('view').querySelectorAll('[data-price]')) b.addEventListener('click', ()=>{
+    const box = el('pricebox');
+    box.innerHTML = `<div class="rule">حدد سعر الحصة بالجنيه. الطالب بيدفع المبلغ ده للمنصة، والنسبة بتتخصم والباقي مستحق لك.</div>
+      <label>السعر (ج.م)<input id="prval" type="number" min="1" max="100000" step="1" value="100"></label>
+      <button class="btn primary" id="prok">حفظ السعر</button><p id="prmsg" class="muted"></p>`;
+    el('prok').addEventListener('click', async ()=>{
+      const v = Number(el('prval').value);
+      if(!(v > 0)){ el('prmsg').textContent = 'اكتب سعر أكبر من صفر.'; return; }
+      const r = await rpc('hessa_set_class_price',{p_class_id:b.dataset.price, p_price_cents: Math.round(v*100)});
+      if(r.ok && r.data && r.data.ok){ await render(); }
+      else { el('prmsg').textContent = 'مرفوض: ' + esc((r.data && r.data.error) || r.status); }
+    });
+  });
   el('pfsave').addEventListener('click', async ()=>{
     const m = el('pfmsg'); m.textContent = 'جاري الحفظ…';
     const r = await rpc('hessa_save_profile',{p_subject:el('pfsub').value, p_grades:el('pfgrades').value, p_certificate:el('pfcert').value, p_bio:el('pfbio').value});
@@ -315,8 +357,24 @@ async function studentView(p){
   const ids = (enr.data||[]).map(e=>e.class_id);
   const cls = ids.length? await rest('hessa_classes?select=id,title,starts_at,completed_at&id=in.('+ids.join(',')+')&order=starts_at.desc') : {data:[]};
   const res = ids.length? await rest('hessa_resources?select=class_id,title,kind,published_at&class_id=in.('+ids.join(',')+')&review_state=eq.published&order=published_at.desc') : {data:[]};
+  const open = await rest('hessa_open_classes?select=id,title,starts_at,price_cents,teacher_name,subject&order=starts_at');
+  const pay = await rest('hessa_student_payments?select=id,class_id,amount_cents,status,created_at,note&order=created_at.desc');
   const classes = cls.data||[];
+  const mine = pay.data||[];
+  const enrolled = new Set(ids);
+  const booked = new Set(mine.filter(x=>x.status!=='rejected').map(x=>x.class_id));
+  const avail = (open.data||[]).filter(c=>!booked.has(c.id) && !enrolled.has(c.id));
+  const statusTag = st => st==='confirmed' ? '<span class="tag ok">متأكد</span>' : st==='rejected' ? '<span class="tag bad">مرفوض</span>' : '<span class="tag warn">بانتظار التأكيد</span>';
+  const titleOf = cid => { const c = (open.data||[]).find(x=>x.id===cid); return c ? c.title : 'حصة'; };
   el('view').innerHTML = `
+  <div class="card"><h3>حصص متاحة للحجز (${avail.length})</h3>
+    <p class="muted">اختار حصة، حوّل المبلغ على محفظة المنصة، ودخل رقم المحوّل ورقم العملية. الحصة بتتأكد بعد ما الإدارة تراجع الدفع.</p>
+    ${avail.map(c=>`<div class="entry"><div><b>${esc(c.title)}</b><small>${esc(c.teacher_name||'')}${c.subject?' • '+esc(c.subject):''} • ${date(c.starts_at)}</small></div><div style="display:grid;gap:6px"><span class="tag ok">${money(c.price_cents)}</span><button class="btn sm" data-pay="${c.id}" data-amt="${c.price_cents}">ادفع واحجز</button></div></div>`).join('')||'<p class="muted">مفيش حصص متاحة للحجز دلوقتي.</p>'}
+    <div id="paybox"></div>
+  </div>
+  <div class="card"><h3>مدفوعاتي (${mine.length})</h3>
+    ${mine.map(x=>`<div class="entry"><div><b>${esc(titleOf(x.class_id))}</b><small>${money(x.amount_cents)} • ${date(x.created_at)}</small>${x.note?'<br><small class="muted">'+esc(x.note)+'</small>':''}</div>${statusTag(x.status)}</div>`).join('')||'<p class="muted">مفيش مدفوعات لسه.</p>'}
+  </div>
   <div class="card"><h3>حصصي (${classes.length})</h3>
     ${classes.map(c=>`<div class="entry"><div><b>${esc(c.title)}</b><small>${date(c.starts_at)} • ${c.completed_at?'خلصت':'قادمة'}</small></div></div>`).join('')||'<p class="muted">مفيش حصص مسجّلة.</p>'}
   </div>
@@ -325,6 +383,23 @@ async function studentView(p){
   </div>
   ${passwordCard()}`;
   wirePasswordCard();
+  for(const b of el('view').querySelectorAll('[data-pay]')) b.addEventListener('click', ()=>{
+    const box = el('paybox');
+    const amt = money(Number(b.dataset.amt));
+    box.innerHTML = `<div class="rule">خطوات الدفع: ١) حوّل <b>${amt}</b> على محفظة فودافون كاش <b dir="ltr">${PAY_WALLET}</b>. ٢) اكتب رقم اللي حوّل ورقم العملية تحت. ٣) الإدارة بتأكد الدفع والحصة بتتفتح لك.</div>
+      <div class="entry" style="border:0"><div><b dir="ltr">${PAY_WALLET}</b><small>محفظة المنصة — فودافون كاش</small></div><button class="btn sm" data-copy="${PAY_WALLET}">نسخ الرقم</button></div>
+      <label>رقم اللي حوّل<input id="psend" dir="ltr" inputmode="numeric" maxlength="20" placeholder="01xxxxxxxxx"></label>
+      <label>رقم العملية من الرسالة<input id="pref" dir="ltr" maxlength="40" placeholder="مثال: 123456789"></label>
+      <button class="btn primary" id="pok">أرسل للمراجعة</button>
+      <p id="pmsg" class="muted"></p>`;
+    wireCopy(box);
+    el('pok').addEventListener('click', async ()=>{
+      const m = el('pmsg'); m.textContent = 'جاري الإرسال…';
+      const r = await rpc('hessa_request_payment',{p_class_id:b.dataset.pay, p_sender:el('psend').value, p_txref:el('pref').value});
+      if(r.ok && r.data && r.data.ok){ await render(); }
+      else { m.textContent = 'مرفوض: ' + esc((r.data && r.data.error) || r.status); }
+    });
+  });
 }
 
 async function applicantView(p){
@@ -387,7 +462,19 @@ async function adminBody(){
   const pending = all.filter(r=>r.status==='pending');
   const waByTeacher = {};
   all.forEach(r=>{ if(r.teacher_id) waByTeacher[r.teacher_id]=r.whatsapp; });
-  const teachers = await rest('hessa_profiles?select=id,display_name&role=eq.teacher&order=display_name');
+  const teachers = await rest('hessa_profiles?select=id,display_name,wallet_number&role=eq.teacher&order=display_name');
+  const sp = await rest('hessa_student_payments?select=id,class_id,student_id,teacher_id,amount_cents,sender_number,tx_ref,status,net_cents,fee_cents,payout_at,created_at&order=created_at.desc');
+  const spRows = Array.isArray(sp.data)?sp.data:[];
+  const pendPay = spRows.filter(x=>x.status==='pending');
+  const openPay = spRows.filter(x=>x.status==='confirmed' && !x.payout_at);
+  const stIds = [...new Set(pendPay.map(x=>x.student_id))];
+  const stProf = stIds.length? await rest('hessa_profiles?select=id,display_name&id=in.('+stIds.join(',')+')') : {data:[]};
+  const stName = {}; (stProf.data||[]).forEach(x=>stName[x.id]=x.display_name);
+  const cIds = [...new Set(pendPay.map(x=>x.class_id))];
+  const cProf = cIds.length? await rest('hessa_classes?select=id,title,starts_at&id=in.('+cIds.join(',')+')') : {data:[]};
+  const cName = {}; (cProf.data||[]).forEach(x=>cName[x.id]=x.title);
+  const duesBy = {}; for(const x of openPay){ duesBy[x.teacher_id] = (duesBy[x.teacher_id]||0) + (x.net_cents||0); }
+  const dueTeachers = Object.keys(duesBy).filter(k=>duesBy[k]>0);
   const tlist = Array.isArray(teachers.data)?teachers.data:[];
   const unpaid = (chg.data||[]).filter(c=>!paid.has(c.class_id));
   el('adminbody').innerHTML = `
@@ -403,6 +490,14 @@ async function adminBody(){
   <div class="card"><h3>المدرسين (${tlist.length})</h3>
     ${tlist.map(t=>`<div class="entry"><div><b>${esc(t.display_name)}</b><small>${esc(waByTeacher[t.id]||'')}</small><br><a class="muted" href="teacher.html?t=${t.id}" target="_blank" rel="noopener">الصفحة العامة ↗</a></div><button class="btn sm" data-reset="${t.id}" data-name="${esc(t.display_name)}" data-wa="${esc(waByTeacher[t.id]||'')}">كلمة سر جديدة</button></div>`).join('')||'<p class="muted">مفيش مدرسين.</p>'}
     <div id="resetbox"></div>
+  </div>
+  <div class="card"><h3>مدفوعات بانتظار التأكيد (${pendPay.length})</h3>
+    ${pendPay.length?pendPay.map(x=>`<div class="entry"><div><b>${money(x.amount_cents)} — ${esc(stName[x.student_id]||'طالب')}</b><small>${esc(cName[x.class_id]||'حصة')} • ${date(x.created_at)}</small><br><small class="muted" dir="ltr">محوّل: ${esc(x.sender_number)} • عملية: ${esc(x.tx_ref)}</small></div><div style="display:grid;gap:6px"><button class="btn sm" data-payok="${x.id}">تأكيد</button><button class="btn sm" data-payno="${x.id}">رفض</button></div></div>`).join(''):'<p class="muted">مفيش مدفوعات مستنية.</p>'}
+    <div id="payact"></div>
+  </div>
+  <div class="card"><h3>مستحقات المدرسين</h3>
+    ${dueTeachers.length?dueTeachers.map(tid=>{const t=(tlist||[]).find(x=>x.id===tid)||{}; return `<div class="entry"><div><b>${esc(t.display_name||'مدرس')} — ${money(duesBy[tid])}</b><small dir="ltr">${esc(t.wallet_number||'مفيش رقم محفظة')}</small></div><button class="btn sm" data-payout="${tid}" data-amt="${duesBy[tid]}">تم التحويل</button></div>`;}).join(''):'<p class="muted">مفيش مستحقات غير محوّلة.</p>'}
+    <div id="payoutbox"></div>
   </div>
   <div class="card"><h3>تسوية العمولة</h3>
     ${unpaid.length?unpaid.map(c=>`<div class="entry"><div><b>حصة ${c.ordinal} • ${money(c.fee_cents)}</b><small>${c.class_id.slice(0,8)}</small></div><button class="btn sm" data-settle="${c.class_id}" data-fee="${c.fee_cents}">تأكيد السداد</button></div>`).join(''):'<p class="muted">مفيش رسوم غير مسددة.</p>'}
@@ -426,6 +521,36 @@ async function adminBody(){
     const r = await adminFn({action:'reject', request_id:b.dataset.reject, note:'مرفوض من لوحة الإدارة'});
     box.innerHTML = r.ok ? '<p class="muted">تم الرفض.</p>' : '<p class="muted">مرفوض: '+esc(r.status)+'</p>';
     await adminBody();
+  });
+  for(const b of el('adminbody').querySelectorAll('[data-payok]')) b.addEventListener('click', async ()=>{
+    if(!confirmOnce(b,'هيتأكد الدفع وتتفتح الحصة للطالب — اضغط تاني')) return;
+    b.disabled = true;
+    const box = el('payact'); box.innerHTML = '<p class="muted">جاري التأكيد…</p>';
+    const r = await rpc('hessa_decide_payment',{p_payment_id:b.dataset.payok, p_approve:true, p_note:null});
+    if(r.ok && r.data && r.data.ok){ await adminBody(); }
+    else { box.innerHTML = '<p class="muted">مرفوض: '+esc((r.data&&r.data.error)||r.status)+'</p>'; b.disabled = false; }
+  });
+  for(const b of el('adminbody').querySelectorAll('[data-payno]')) b.addEventListener('click', async ()=>{
+    if(!confirmOnce(b,'هيترفض الدفع — اضغط تاني')) return;
+    b.disabled = true;
+    const box = el('payact'); box.innerHTML = '<p class="muted">جاري الرفض…</p>';
+    const r = await rpc('hessa_decide_payment',{p_payment_id:b.dataset.payno, p_approve:false, p_note:'مرفوض من الإدارة'});
+    if(r.ok && r.data && r.data.ok){ await adminBody(); }
+    else { box.innerHTML = '<p class="muted">مرفوض: '+esc((r.data&&r.data.error)||r.status)+'</p>'; b.disabled = false; }
+  });
+  for(const b of el('adminbody').querySelectorAll('[data-payout]')) b.addEventListener('click', ()=>{
+    const box = el('payoutbox');
+    box.innerHTML = `<div class="rule">اكتب رقم التحويل أو أي مرجع بعد ما تبعت المبلغ ${money(Number(b.dataset.amt))}.</div>
+      <label>مرجع التحويل<input id="pvref" dir="ltr" maxlength="60" placeholder="مثال: 01027929975-98765"></label>
+      <button class="btn primary" id="pvok">تأكيد إن المبلغ اتحوّل</button><p id="pvmsg" class="muted"></p>`;
+    el('pvok').addEventListener('click', async ()=>{
+      const v = el('pvref').value.trim();
+      if(v.length < 3){ el('pvmsg').textContent = 'اكتب مرجع التحويل.'; return; }
+      el('pvmsg').textContent = 'جاري التسجيل…';
+      const r = await rpc('hessa_mark_payout',{p_teacher_id:b.dataset.payout, p_ref:v});
+      if(r.ok && r.data && r.data.ok){ await adminBody(); }
+      else { el('pvmsg').textContent = 'مرفوض: ' + esc((r.data && r.data.error) || r.status); }
+    });
   });
   for(const b of el('adminbody').querySelectorAll('[data-reset]')) b.addEventListener('click', async ()=>{
     if(!confirmOnce(b,'كلمة السر القديمة هتبطل — اضغط تاني')) return;
