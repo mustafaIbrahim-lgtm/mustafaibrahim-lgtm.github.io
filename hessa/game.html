@@ -80,6 +80,8 @@ function parse(){
   }
   return out;
 }
+const AR = '٠١٢٣٤٥٦٧٨٩';
+const ar = n => String(n).replace(/[0-9]/g, d => AR[+d]);
 const shuffle = a => a.map(v=>[Math.random(), v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 
 function begin(){
@@ -94,8 +96,8 @@ function begin(){
 function show(){
   answered = false;
   const cur = qs[i];
-  $('prog').textContent = 'سؤال ' + (i+1) + ' من ' + qs.length;
-  $('sc').textContent = score + ' نقطة';
+  $('prog').textContent = 'سؤال ' + ar(i+1) + ' من ' + ar(qs.length);
+  $('sc').textContent = ar(score) + ' نقطة';
   $('q').textContent = cur.q;
   $('fb').textContent = '';
   $('next').hidden = true;
@@ -115,7 +117,7 @@ function show(){
         else if(btn === b) btn.classList.add('bad');
       }
       $('fb').textContent = right ? 'صح ✓' : 'الإجابة الصح: ' + cur.a;
-      $('sc').textContent = score + ' نقطة';
+      $('sc').textContent = ar(score) + ' نقطة';
       $('next').hidden = false;
       $('next').textContent = (i === qs.length-1) ? 'شوف النتيجة' : 'اللي بعده';
     });
@@ -127,7 +129,7 @@ $('next').addEventListener('click', ()=>{
   if(i < qs.length-1){ i++; show(); }
   else {
     $('play').hidden = true; $('done').hidden = false;
-    $('final').textContent = score + ' / ' + qs.length;
+    $('final').textContent = ar(score) + ' / ' + ar(qs.length);
     const pct = Math.round(score/qs.length*100);
     $('msg').textContent = pct===100 ? 'كامل العدد! ممتاز.' : pct>=70 ? 'كويس جداً، راجع اللي غلط.' : pct>=40 ? 'محتاج مراجعة تانية.' : 'ابدأ من الأول وذاكر شوية.';
   }
