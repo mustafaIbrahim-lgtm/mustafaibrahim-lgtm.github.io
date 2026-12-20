@@ -1,0 +1,80 @@
+<!doctype html><html lang="ar-EG" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدرس على حصة</title>
+<meta name="description" content="صفحة مدرس على منصة حصة للدروس أونلاين.">
+<meta property="og:title" content="مدرس على حصة"><meta property="og:type" content="profile">
+<style>
+:root{font:16px/1.6 Tahoma,Arial,sans-serif;color:#211f3e;background:#f6f5fc;--purple:#5233bc;--line:#e3dff2;--sub:#514c6b}
+*{box-sizing:border-box}body{margin:0}
+.bar{background:#fff;border-bottom:1px solid var(--line);padding:11px 0}
+.frame{max-width:720px;margin:auto;padding:0 14px}
+.bar .frame{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:8px;color:#211f3e;text-decoration:none}
+.logo{display:grid;place-items:center;border-radius:10px;width:32px;height:32px;background:#5537c8;color:#fff}
+main{padding:18px 0 40px}
+.hero{background:linear-gradient(130deg,#1d1641,#3e2690);color:#fff;border-radius:18px;padding:20px;margin-bottom:12px}
+.hero h1{margin:0 0 6px;font-size:1.5rem}
+.hero p{margin:0;color:#e9e2ff;font-size:.9rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.card h2{margin:0 0 8px;font-size:1rem}
+.card p{margin:6px 0;color:var(--sub);font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:#eee6ff;color:#432590;border-radius:99px;padding:4px 10px;font-size:.78rem;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:var(--purple);color:#fff;font-weight:bold;padding:11px 14px;min-height:46px;width:100%;text-decoration:none;margin-top:6px}
+.muted{color:var(--sub);font-size:.8rem}
+</style>
+<header class="bar"><div class="frame"><a class="brand" href="./"><span class="logo" aria-hidden="true">ح</span>حصة</a><a class="brand" href="./teachers.html" style="font-size:.85rem;font-weight:700">كل المدرسين</a></div></header>
+<main class="frame">
+  <div id="body">
+    <div class="card"><h2>جاري التحميل…</h2></div>
+  </div>
+</main>
+<script>
+const CFG = { url: "https://vtwrfgyoxteqctlamrdb.supabase.co", key: "sb_publishable_iqgCwFRrC_mtU8yUgy5LlA_9g_AGko9" };
+const H = { apikey: CFG.key };
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const q = new URLSearchParams(location.search);
+const id = (q.get('t')||'').trim();
+
+function meta(title, desc){
+  document.title = title;
+  let m = document.querySelector('meta[name=description]');
+  if(!m){ m = document.createElement('meta'); m.name='description'; document.head.appendChild(m); }
+  m.content = desc;
+  let o = document.querySelector('meta[property="og:title"]');
+  if(o) o.content = title;
+}
+
+function notFound(msg){
+  el('body').innerHTML = `<div class="hero"><h1>الصفحة مش متاحة</h1><p>${esc(msg)}</p></div>
+    <div class="card"><p class="muted">لو الرابط وصلك من مدرس على حصة، كلّم الإدارة وهي هتتأكد من الصفحة.</p>
+    <a class="btn" href="./">الرجوع لمنصة حصة</a></div>`;
+}
+
+function el(id){ return document.getElementById(id); }
+
+(async ()=>{
+  if(!/^[0-9a-f-]{36}$/i.test(id)){ notFound('مفيش مدرس محدد في الرابط.'); return; }
+  try{
+    const r = await fetch(CFG.url+'/rest/v1/hessa_public_teachers?select=display_name,subject,grades,certificate,bio&id=eq.'+id,{headers:H});
+    const rows = await r.json();
+    if(!r.ok || !Array.isArray(rows) || !rows.length){ notFound('مفيش مدرس بالرقم ده.'); return; }
+    const t = rows[0];
+    const title = t.display_name+' — '+(t.subject||'مدرس')+' على حصة';
+    meta(title, (t.subject||'')+' — '+(t.grades||'')+'. '+(t.bio||'').slice(0,120));
+    el('body').innerHTML = `
+      <div class="hero">
+        <h1>${esc(t.display_name)}</h1>
+        <p>${esc(t.subject||'')}${t.grades?' • '+esc(t.grades):''}</p>
+        <div class="chips">${t.subject?`<span class="chip" style="background:#e9e2ff;color:#2c1a63">${esc(t.subject)}</span>`:''}${t.grades?`<span class="chip" style="background:#e9e2ff;color:#2c1a63">${esc(t.grades)}</span>`:''}</div>
+      </div>
+      ${t.bio?`<div class="card"><h2>نبذة</h2><p>${esc(t.bio)}</p></div>`:''}
+      ${t.certificate?`<div class="card"><h2>الشهادة والخبرة</h2><p>${esc(t.certificate)}</p></div>`:''}
+      <div class="card"><h2>تحب تحجز مع ${esc(t.display_name)}؟</h2>
+        <p>الحجز والتواصل بيتم من خلال إدارة المنصة.</p>
+        <a class="btn" href="./">دخول منصة حصة</a>
+      </div>`;
+  }catch(e){
+    notFound('حصلت مشكلة في تحميل الصفحة.');
+  }
+})();
+</script></body></html>

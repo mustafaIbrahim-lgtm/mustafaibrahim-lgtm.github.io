@@ -1,0 +1,39 @@
+<!doctype html><html lang="ar-EG" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المدرسون على حصة</title>
+<meta name="description" content="قائمة المدرسين المعتمدين على منصة حصة للدروس أونلاين.">
+<style>
+:root{font:16px/1.6 Tahoma,Arial,sans-serif;color:#211f3e;background:#f6f5fc;--purple:#5233bc;--line:#e3dff2;--sub:#514c6b}
+*{box-sizing:border-box}body{margin:0}
+.bar{background:#fff;border-bottom:1px solid var(--line);padding:11px 0}
+.frame{max-width:720px;margin:auto;padding:0 14px}
+.bar .frame{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:8px;color:#211f3e;text-decoration:none}
+.logo{display:grid;place-items:center;border-radius:10px;width:32px;height:32px;background:#5537c8;color:#fff}
+main{padding:18px 0 40px}
+.hero{background:linear-gradient(130deg,#1d1641,#3e2690);color:#fff;border-radius:18px;padding:18px;margin-bottom:12px}
+.hero h1{margin:0 0 6px;font-size:1.35rem}.hero p{margin:0;color:#e9e2ff;font-size:.88rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px;display:block;text-decoration:none;color:inherit}
+.card b{display:block;font-size:1rem}.card small{color:var(--sub);font-size:.8rem}
+.muted{color:var(--sub);font-size:.85rem}
+</style>
+<header class="bar"><div class="frame"><a class="brand" href="./"><span class="logo" aria-hidden="true">ح</span>حصة</a><a class="brand" href="./" style="font-size:.85rem;font-weight:700">تسجيل الدخول</a></div></header>
+<main class="frame">
+  <div class="hero"><h1>المدرسون على حصة</h1><p>مدرسون معتمدون من الإدارة. اضغط على أي مدرس تشوف صفحته.</p></div>
+  <div id="list"><div class="card"><span class="muted">جاري التحميل…</span></div></div>
+</main>
+<script>
+const CFG = { url: "https://vtwrfgyoxteqctlamrdb.supabase.co", key: "sb_publishable_iqgCwFRrC_mtU8yUgy5LlA_9g_AGko9" };
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+(async ()=>{
+  const box = document.getElementById('list');
+  try{
+    const r = await fetch(CFG.url+'/rest/v1/hessa_public_teachers?select=id,display_name,subject,grades&order=display_name',{headers:{apikey:CFG.key}});
+    const rows = await r.json();
+    if(!r.ok || !Array.isArray(rows)){ box.innerHTML = '<div class="card"><span class="muted">مش قادرين نحمّل القائمة دلوقتي.</span></div>'; return; }
+    if(!rows.length){ box.innerHTML = '<div class="card"><span class="muted">مفيش مدرسين معتمدين لسه.</span></div>'; return; }
+    box.innerHTML = rows.map(t=>`<a class="card" href="./teacher.html?t=${encodeURIComponent(t.id)}">
+      <b>${esc(t.display_name)}</b>
+      <small>${esc(t.subject||'')}${t.grades?' • '+esc(t.grades):''}</small></a>`).join('');
+  }catch(e){ box.innerHTML = '<div class="card"><span class="muted">مش قادرين نحمّل القائمة دلوقتي.</span></div>'; }
+})();
+</script></body></html>

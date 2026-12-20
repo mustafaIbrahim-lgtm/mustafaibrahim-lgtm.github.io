@@ -290,7 +290,7 @@ async function adminBody(){
     <div id="credbox"></div>
   </div>
   <div class="card"><h3>المدرسين (${tlist.length})</h3>
-    ${tlist.map(t=>`<div class="entry"><div><b>${esc(t.display_name)}</b><small>${esc(waByTeacher[t.id]||'')}</small></div><button class="btn sm" data-reset="${t.id}" data-name="${esc(t.display_name)}" data-wa="${esc(waByTeacher[t.id]||'')}">كلمة سر جديدة</button></div>`).join('')||'<p class="muted">مفيش مدرسين.</p>'}
+    ${tlist.map(t=>`<div class="entry"><div><b>${esc(t.display_name)}</b><small>${esc(waByTeacher[t.id]||'')}</small><br><a class="muted" href="teacher.html?t=${t.id}" target="_blank" rel="noopener">الصفحة العامة ↗</a></div><button class="btn sm" data-reset="${t.id}" data-name="${esc(t.display_name)}" data-wa="${esc(waByTeacher[t.id]||'')}">كلمة سر جديدة</button></div>`).join('')||'<p class="muted">مفيش مدرسين.</p>'}
     <div id="resetbox"></div>
   </div>
   <div class="card"><h3>تسوية العمولة</h3>
