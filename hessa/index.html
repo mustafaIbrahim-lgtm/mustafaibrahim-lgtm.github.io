@@ -198,6 +198,10 @@ async function teacherView(p){
     <div style="height:10px;background:#eee7ff;border-radius:6px;overflow:hidden;margin:10px 0"><div style="height:100%;width:${pct}%;background:#6b46c1"></div></div>
     <div class="rule">إزاي بتتحسب: ١٠ نقاط لكل حصة مكتملة • ٥ نقاط لكل طالب • ٣ نقاط لكل محتوى منشور. البونص بيتحدد من الإدارة على أساس النقاط ومستواك.</div>
   </div>
+  <div class="card"><h3>أدوات الشرح</h3>
+    <p>سبورة ذكية تشتغل من الموبايل: اكتب وارسم واحفظ الشرح صورة تبعتها للطالب.</p>
+    <a class="btn" href="./board.html" target="_blank" rel="noopener">افتح السبورة الذكية</a>
+  </div>
   <div class="rule">نسبتك المسجلة: <b>${rateRow?(rateRow.rate_bps/100)+'%':'—'}</b>${rateRow?' سارية من '+day(rateRow.effective_at):''} • الحصة الأولى معفاة • الجدولة بتتوقف بعد 3 حصص غير مسددة.</div>
   <div class="card"><h3>حصصي (${classes.length})</h3>
     ${classes.map(c=>{const started = new Date(c.starts_at) <= new Date(); const rec = charges.some(x=>x.class_id===c.id);

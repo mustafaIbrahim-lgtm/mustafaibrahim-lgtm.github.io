@@ -1,0 +1,115 @@
+<!doctype html><html lang="ar-EG" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>السبورة الذكية | حصة</title>
+<meta name="description" content="سبورة ذكية مجانية للمدرس: اكتب وارسم وامسح على شاشة الموبايل أو الكمبيوتر، واحفظ الشرح صورة.">
+<meta property="og:title" content="السبورة الذكية | حصة"><meta property="og:description" content="سبورة للمدرس تشتغل من الموبايل من غير تحميل ومن غير حساب."><meta property="og:type" content="website">
+<style>
+:root{font:16px/1.55 Tahoma,Arial,sans-serif;color:#211f3e;background:#f6f5fc;--purple:#5233bc;--line:#e3dff2;--sub:#514c6b}
+*{box-sizing:border-box}body{margin:0;overscroll-behavior:none}button,input,select{font:inherit}button{cursor:pointer}
+.bar{background:#fff;border-bottom:1px solid var(--line);padding:9px 0}
+.frame{max-width:900px;margin:auto;padding:0 12px}
+.bar .frame{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.logo{display:grid;place-items:center;border-radius:10px;width:30px;height:30px;background:#5537c8;color:#fff}
+.tag{background:#eee6ff;color:#432590;padding:4px 9px;border-radius:99px;font-size:.72rem;font-weight:700}
+main{padding:12px 0 22px}
+.tools{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px;margin-bottom:9px;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.sw{width:38px;height:38px;border-radius:50%;border:2px solid #d9d2ee;padding:0}
+.sw.on{border-color:#211f3e;box-shadow:0 0 0 2px #fff inset}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid #d8cdf9;border-radius:9px;background:#f5f0ff;color:#412789;font-weight:bold;padding:8px 11px;min-height:38px;text-decoration:none;font-size:.85rem}
+.btn.primary{background:var(--purple);color:#fff;border-color:var(--purple)}
+.btn.on{background:#211f3e;color:#fff;border-color:#211f3e}
+.wide{flex:1;min-width:120px}
+label{font-size:.8rem;font-weight:bold;display:flex;align-items:center;gap:6px}
+input[type=range]{width:96px}
+.wrap{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none}
+canvas{display:block;width:100%;height:58vh;min-height:320px;background:#fff;touch-action:none}
+.grid{background-image:linear-gradient(#eae5f8 1px,transparent 1px),linear-gradient(90deg,#eae5f8 1px,transparent 1px);background-size:28px 28px}
+.note{color:var(--sub);font-size:.78rem;margin:8px 2px 0}
+a.link{color:var(--purple)}
+</style>
+<header class="bar"><div class="frame"><div class="brand"><span class="logo" aria-hidden="true">ح</span>السبورة الذكية</div><span class="tag">مجانية</span></div></header>
+<main class="frame">
+  <div class="tools">
+    <button class="sw on" data-color="#211f3e" style="background:#211f3e" aria-label="أسود"></button>
+    <button class="sw" data-color="#c1121f" style="background:#c1121f" aria-label="أحمر"></button>
+    <button class="sw" data-color="#1d4ed8" style="background:#1d4ed8" aria-label="أزرق"></button>
+    <button class="sw" data-color="#047857" style="background:#047857" aria-label="أخضر"></button>
+    <label>سُمك <input id="size" type="range" min="1" max="18" value="4"></label>
+    <button class="btn" id="eraser">ممحاة</button>
+    <button class="btn" id="undo">تراجع</button>
+    <button class="btn" id="clear">مسح الكل</button>
+    <button class="btn" id="grid">مربعات</button>
+    <button class="btn primary wide" id="save">حفظ صورة</button>
+  </div>
+  <div class="wrap"><canvas id="c"></canvas></div>
+  <p class="note">اكتب بإصبعك على الموبايل أو بالماوس على الكمبيوتر. «حفظ صورة» بينزّل الشرح صورة على جهازك تقدر تبعتها للطالب. <a class="link" href="./">رجوع للمنصة</a></p>
+</main>
+<script>
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+let color = '#211f3e', size = 4, erasing = false, drawing = false, stack = [], last = null;
+function fit(){
+  const r = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio||1, 2);
+  const snap = stack.length ? stack[stack.length-1] : null;
+  c.width = Math.round(r.width*dpr); c.height = Math.round(r.height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  if(snap){ const img=new Image(); img.onload=()=>{ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,c.width,c.height); ctx.drawImage(img,0,0,c.width,c.height); ctx.restore(); }; img.src=snap; }
+}
+function push(){ try{ stack.push(c.toDataURL()); if(stack.length>12) stack.shift(); }catch(e){} }
+function pos(e){
+  const r = c.getBoundingClientRect();
+  return {x: e.clientX - r.left, y: e.clientY - r.top};
+}
+function start(e){
+  if(e.pointerType==='touch') e.preventDefault();
+  drawing = true; push(); last = pos(e);
+  ctx.strokeStyle = erasing ? '#ffffff' : color;
+  ctx.lineWidth = erasing ? Math.max(14, size*3) : size;
+  ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(last.x+0.1, last.y+0.1); ctx.stroke();
+  c.setPointerCapture(e.pointerId);
+}
+function move(e){
+  if(!drawing) return;
+  if(e.pointerType==='touch') e.preventDefault();
+  const p = pos(e);
+  ctx.strokeStyle = erasing ? '#ffffff' : color;
+  ctx.lineWidth = erasing ? Math.max(14, size*3) : size;
+  ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+  last = p;
+}
+function end(){ drawing = false; last = null; }
+c.addEventListener('pointerdown', start);
+c.addEventListener('pointermove', move);
+c.addEventListener('pointerup', end);
+c.addEventListener('pointercancel', end);
+c.addEventListener('pointerleave', end);
+
+for(const b of document.querySelectorAll('.sw')) b.addEventListener('click', ()=>{
+  color = b.dataset.color; erasing = false;
+  document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on', x===b));
+  document.getElementById('eraser').classList.remove('on');
+});
+document.getElementById('size').addEventListener('input', e=>{ size = Number(e.target.value); });
+document.getElementById('eraser').addEventListener('click', e=>{
+  erasing = !erasing; e.currentTarget.classList.toggle('on', erasing);
+});
+document.getElementById('clear').addEventListener('click', ()=>{
+  push(); ctx.clearRect(0,0,c.width,c.height);
+});
+document.getElementById('undo').addEventListener('click', ()=>{
+  const d = stack.pop(); if(!d) return;
+  const img = new Image(); img.onload = ()=>{ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,c.width,c.height); ctx.drawImage(img,0,0,c.width,c.height); ctx.restore(); }; img.src = d;
+});
+document.getElementById('grid').addEventListener('click', e=>{
+  c.classList.toggle('grid'); e.currentTarget.classList.toggle('on', c.classList.contains('grid'));
+});
+document.getElementById('save').addEventListener('click', ()=>{
+  const tmp = document.createElement('canvas'); tmp.width = c.width; tmp.height = c.height;
+  const t = tmp.getContext('2d'); t.fillStyle='#fff'; t.fillRect(0,0,tmp.width,tmp.height); t.drawImage(c,0,0);
+  const a = document.createElement('a'); a.href = tmp.toDataURL('image/png');
+  a.download = 'hessa-board-' + Date.now() + '.png'; a.click();
+});
+window.addEventListener('resize', ()=>{ fit(); });
+fit();
+</script>
+</html>
