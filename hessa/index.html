@@ -172,7 +172,7 @@ async function teacherView(p){
   const ids = classes.map(c=>c.id);
   const enr = ids.length? await rest('hessa_enrollments?select=class_id,student_id&class_id=in.('+ids.join(',')+')') : {data:[]};
   const res = ids.length? await rest('hessa_resources?select=class_id,title,kind,review_state&class_id=in.('+ids.join(',')+')') : {data:[]};
-  const chg = await rest('hessa_charges?select=ordinal,gross_cents,fee_cents,net_cents,rate_bps,completed_at&teacher_id=eq.'+p.id+'&order=ordinal');
+  const chg = await rest('hessa_charges?select=class_id,ordinal,gross_cents,fee_cents,net_cents,rate_bps,completed_at&teacher_id=eq.'+p.id+'&order=ordinal');
   const rate = await rest('hessa_rate_history?select=rate_bps,effective_at&teacher_id=eq.'+p.id+'&order=effective_at.desc');
   const charges = chg.data||[];
   const due = charges.reduce((a,c)=>a+c.fee_cents,0);
@@ -187,16 +187,43 @@ async function teacherView(p){
   </div>
   <div class="rule">نسبتك المسجلة: <b>${rateRow?(rateRow.rate_bps/100)+'%':'—'}</b>${rateRow?' سارية من '+day(rateRow.effective_at):''} • الحصة الأولى معفاة • الجدولة بتتوقف بعد 3 حصص غير مسددة.</div>
   <div class="card"><h3>حصصي (${classes.length})</h3>
-    ${classes.map(c=>`<div class="entry"><div><b>${esc(c.title)}</b><small>${date(c.starts_at)} • ${countBy(c.id)} طالب • ${c.completed_at?'خلصت':'قادمة'}</small></div></div>`).join('')||'<p class="muted">مفيش حصص.</p>'}
+    ${classes.map(c=>{const started = new Date(c.starts_at) <= new Date(); const rec = charges.some(x=>x.class_id===c.id);
+      return `<div class="entry"><div><b>${esc(c.title)}</b><small>${date(c.starts_at)} • ${countBy(c.id)} طالب • ${c.completed_at?'خلصت':(started?'جاهزة للتسجيل':'قادمة')}</small></div>${(!c.completed_at && started && !rec)?`<button class="btn sm" data-rec="${c.id}">تسجيل الحصة</button>`:''}</div>`;}).join('')||'<p class="muted">مفيش حصص.</p>'}
+    <div id="recbox"></div>
   </div>
   <div class="card"><h3>المحتوى</h3>
     ${(res.data||[]).map(r=>`<div class="entry"><div><b>${esc(r.title)}</b><small>${({note:'مذكرة',homework:'واجب',video:'فيديو'})[r.kind]||r.kind}</small></div><span class="tag ${r.review_state==='published'?'ok':'warn'}">${r.review_state==='published'?'منشور':'مسودة'}</span></div>`).join('')||'<p class="muted">مفيش محتوى.</p>'}
+  </div>
+  <div class="card"><h3>جدولة حصة جديدة</h3>
+    <label>عنوان الحصة<input id="cltitle" maxlength="120" placeholder="مثال: مراجعة الباب الأول"></label>
+    <label>الميعاد<input id="clstart" type="datetime-local"></label>
+    <button class="btn primary" id="clbtn">احجز الحصة</button>
+    <p id="clmsg" class="muted"></p>
   </div>
   <div class="card"><h3>الرسوم</h3>
     ${charges.map(c=>`<div class="entry"><div><b>حصة ${c.ordinal}</b><small>${date(c.completed_at)} • ${(c.rate_bps/100)}%</small></div><div style="text-align:left"><b>${money(c.fee_cents)}</b><br><small>من ${money(c.gross_cents)} • صافي ${money(c.net_cents)}</small></div></div>`).join('')||'<p class="muted">مفيش رسوم مسجّلة.</p>'}
   </div>
   ${passwordCard()}`;
   wirePasswordCard();
+  el('clbtn').addEventListener('click', async ()=>{
+    const m = el('clmsg'); const t = el('cltitle').value.trim(); const v = el('clstart').value;
+    if(t.length < 3 || !v){ m.textContent = 'اكتب عنوان الحصة والميعاد.'; return; }
+    const r = await rpc('hessa_create_class',{p_title:t, p_starts_at:new Date(v).toISOString()});
+    if(r.ok){ await render(); } else { m.textContent = 'مرفوض: '+esc((r.data&&(r.data.message||r.data.hint))||r.status); }
+  });
+  for(const b of el('view').querySelectorAll('[data-rec]')) b.addEventListener('click', async ()=>{
+    const box = el('recbox');
+    box.innerHTML = `<div class="rule">تسجيل الحصة: عدد الطلاب اللي دفعوا والمبلغ اللي اتحصّل.</div>
+      <label>عدد الطلاب<input id="recn" type="number" min="0" max="1000" value="1"></label>
+      <label>المبلغ المحصّل (ج.م)<input id="recm" type="number" min="0" step="1" value="0"></label>
+      <button class="btn primary" id="recok">تأكيد التسجيل</button>
+      <p id="recmsg" class="muted"></p>`;
+    el('recok').addEventListener('click', async ()=>{
+      const n = Number(el('recn').value); const egp = Number(el('recm').value);
+      const r = await rpc('hessa_complete',{p_class_id:b.dataset.rec, p_paid_students:n, p_gross_cents:Math.round(egp*100)});
+      if(r.ok){ await render(); } else { el('recmsg').textContent = 'مرفوض: '+esc((r.data&&(r.data.message||r.data.hint))||r.status); }
+    });
+  });
 }
 
 async function studentView(p){
