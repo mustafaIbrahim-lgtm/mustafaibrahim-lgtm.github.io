@@ -301,17 +301,22 @@ async function teacherView(p){
     const t = el('aitopic').value.trim(); const g = el('aigrade').value.trim();
     const box = el('aibox');
     if(t.length < 3){ box.innerHTML = '<p class="muted">اكتب الموضوع الأول.</p>'; return; }
-    box.innerHTML = '<p class="muted">جاري التجهيز…</p>';
+    box.innerHTML = '<p class="muted">جاري التجهيز… ممكن ياخد ١٠ ثواني.</p>';
+    const btn = el('aigo'); btn.disabled = true;
     const r = await adminFn({action:'assist', topic:t, grade:g});
+    btn.disabled = false;
     if(!(r.ok && r.data && r.data.ok)){
       box.innerHTML = '<p class="muted">مرفوض: ' + esc((r.data && (r.data.error || r.data.detail)) || r.status) + '</p>'; return;
     }
     const d = r.data;
     const qs = (d.questions||[]).map((x,i)=>`<div class="entry"><div><b>${i+1}) ${esc(x.q||'')}</b><small>الإجابة: ${esc(x.a||'')}</small></div></div>`).join('');
+    const all = 'خطة الحصة:\n' + (d.plan||'') + '\n\nالأسئلة:\n' + (d.questions||[]).map((x,i)=>(i+1)+') '+(x.q||'')+'\nالإجابة: '+(x.a||'')).join('\n') + '\n\nشرح مبسط:\n' + (d.explain||'');
     box.innerHTML = `<div class="rule">${d.mode==='ai'?'مولّد بالذكاء الاصطناعي':'دي نسخة قوالب مش ذكاء اصطناعي حقيقي'}</div>
       <div class="entry"><div><b>خطة الحصة</b><small style="white-space:pre-wrap">${esc(d.plan||'')}</small></div></div>
       ${qs}
-      <div class="entry"><div><b>شرح مبسط</b><small>${esc(d.explain||'')}</small></div></div>`;
+      <div class="entry"><div><b>شرح مبسط</b><small>${esc(d.explain||'')}</small></div></div>
+      <button class="btn" data-copy="${esc(all)}">انسخ الخطة كلها</button>`;
+    wireCopy(box);
   });
   el('walsave').addEventListener('click', async ()=>{
     const m = el('walmsg'); m.textContent = 'جاري الحفظ…';
