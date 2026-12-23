@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مصطفى إبراهيم | ستوديو ديشا — أنظمة ومحتوى للكافيهات والمحلات</title>
-<meta name="description" content="ستوديو ديشا — مصطفى إبراهيم. كاشير ومخزون للكافيهات، شيتات إكسل، بوت واتساب، منيو وهوية، وريلز. أسعار مكتوبة وعينة مجانية قبل أي دفع.">
+<meta name="description" content="ستوديو ديشا — مصطفى إبراهيم. كاشير ومخزون للكافيهات، شيتات إكسل، بوت واتساب، منيو وهوية، وريلز. أسعار مكتوبة وسجل أعمال حقيقي وعينة مجانية قبل أي دفع.">
 <meta property="og:title" content="مصطفى إبراهيم | ستوديو ديشا">
-<meta property="og:description" content="أنظمة ومحتوى للكافيهات والمحلات — بأسعار مكتوبة وعينة مجانية قبل أي دفع.">
+<meta property="og:description" content="أنظمة ومحتوى للكافيهات والمحلات — بأسعار مكتوبة وسجل أعمال حقيقي.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://mustafa-ibrahim.surge.sh/2-aura.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0e0f'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%233ecfb2' stroke-width='2.5'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%233ecfb2'%3ESD%3C/text%3E%3C/svg%3E" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -98,7 +99,7 @@ img{max-width:100%;display:block}
 .btn-ghost:hover{background:rgba(62,207,178,0.08)}
 
 /* sections */
-.section{padding:56px 24px;max-width:1120px;margin:0 auto}
+.section{padding:56px 24px;max-width:1120px;margin:0 auto;scroll-margin-top:82px}
 .section-title{
   display:flex;align-items:center;gap:18px;
   font-size:clamp(24px,3.4vw,32px);margin-bottom:38px;
@@ -129,39 +130,56 @@ img{max-width:100%;display:block}
   background:rgba(62,207,178,0.08);border:1px solid rgba(62,207,178,0.22);
 }
 
-/* services */
+/* services: one block per service */
 .services{border-top:1px solid rgba(62,207,178,0.10)}
-.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.svc{
-  display:flex;flex-direction:column;
-  border-radius:18px;padding:22px 20px 20px;background:var(--bg2);
+.blocks{display:grid;gap:20px}
+.sblock{
+  display:grid;grid-template-columns:1.05fr 1fr;gap:26px;align-items:center;
+  border-radius:18px;padding:24px;background:var(--bg2);
   border:1px solid rgba(255,255,255,0.06);
   box-shadow:0 14px 34px rgba(0,0,0,0.35);
   transition:transform .2s ease,border-color .2s ease;
 }
-.svc:hover{transform:translateY(-4px);border-color:rgba(62,207,178,0.35)}
-.svc h3{font-size:17.5px;font-weight:600}
-.svc p{margin:8px 0 0;font-size:14.5px;color:var(--muted);line-height:1.85}
-.svc-foot{margin-top:auto;padding-top:18px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
-.svc-cta{
-  grid-column:span 2;justify-content:center;align-items:center;text-align:center;
-  background:linear-gradient(140deg,rgba(62,207,178,0.10),rgba(15,21,23,1) 60%);
-  border-color:rgba(62,207,178,0.28);
+.sblock:hover{transform:translateY(-3px);border-color:rgba(62,207,178,0.32)}
+.sblock-num{
+  display:inline-block;font-size:12.5px;font-weight:700;color:var(--accent);
+  border:1px solid rgba(62,207,178,0.35);border-radius:999px;padding:1px 10px;
+  margin-bottom:10px;line-height:1.9;
 }
-.svc-cta h3{font-size:19px}
-.svc-cta .svc-foot{padding-top:14px;justify-content:center}
-.svc-cta .btn{padding:11px 24px;font-size:15px}
-.price{font-size:19px;font-weight:700;color:var(--accent);line-height:1.4}
+.sblock h3{font-size:20px;font-weight:700}
+.sblock p{margin:8px 0 0;font-size:15px;color:var(--muted);line-height:1.9}
+.sblock-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-top:18px;flex-wrap:wrap}
+.price{font-size:21px;font-weight:700;color:var(--accent);line-height:1.4}
 .price small{font-size:13px;font-weight:600;color:var(--muted);margin-inline-start:4px}
 .price-note{display:block;font-size:12.5px;font-weight:400;color:var(--muted);margin-top:2px}
 .more{font-size:14px;font-weight:600;color:var(--text);border-bottom:1px solid rgba(62,207,178,0.4);padding-bottom:2px;white-space:nowrap}
 .more:hover{color:var(--accent)}
 
+/* per-service portfolio strip */
+.sblock-work{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.thumb{
+  position:relative;display:block;padding:0;border:0;border-radius:12px;overflow:hidden;
+  background:#080B0C;aspect-ratio:9/16;cursor:zoom-in;
+  border:1px solid rgba(255,255,255,0.07);
+}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:center top;transition:transform .3s ease;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.thumb:hover img{transform:scale(1.04)}
+.thumb.wide{grid-column:span 2}
+.thumb.solo{grid-column:span 3;aspect-ratio:9/16;max-width:260px;margin-inline:auto}
+.thumb.solo.wide{aspect-ratio:16/11;max-width:100%}
+.slot{
+  grid-column:span 3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  border:1px dashed rgba(62,207,178,0.30);border-radius:12px;
+  background:rgba(62,207,178,0.03);color:var(--muted);
+  font-size:13.5px;text-align:center;padding:18px 14px;min-height:150px;
+}
+.slot b{color:var(--accent);font-weight:600;font-size:14.5px}
+
 /* work grid */
 .work{border-top:1px solid rgba(62,207,178,0.10)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .card{
-  border-radius:18px;overflow:hidden;background:var(--bg2);
+  border-radius:16px;overflow:hidden;background:var(--bg2);
   border:1px solid rgba(255,255,255,0.06);
   box-shadow:0 14px 34px rgba(0,0,0,0.35);
   transition:transform .2s ease,border-color .2s ease;
@@ -172,28 +190,20 @@ img{max-width:100%;display:block}
   background:#080B0C;cursor:zoom-in;overflow:hidden;
 }
 .card-media img{
-  position:absolute;inset:0;z-index:1;display:block;
-  width:100%;height:100%;object-fit:cover;object-position:center top;
-  transition:transform .35s ease;
-  pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none;
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+  object-fit:cover;object-position:center top;transition:transform .35s ease;
+  pointer-events:none;-webkit-user-drag:none;user-select:none;
 }
 .card:hover .card-media img{transform:scale(1.03)}
 .badge{
-  position:absolute;top:10px;inset-inline-start:10px;z-index:3;
-  padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;
+  position:absolute;top:9px;inset-inline-start:9px;z-index:3;
+  padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:600;
   color:#062018;background:linear-gradient(120deg,#8CF6DE,#3ECFB2);
   box-shadow:0 6px 16px rgba(0,0,0,0.35);
 }
-.zoom{
-  position:absolute;z-index:3;bottom:10px;inset-inline-end:10px;
-  width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:15px;color:#062018;background:rgba(140,246,222,0.92);
-  box-shadow:0 8px 24px rgba(0,0,0,0.35);
-}
-.card-body{padding:16px 18px 18px}
-.card-body h3{font-size:17px;font-weight:600}
-.card-body p{margin:4px 0 0;font-size:14.5px;color:var(--muted)}
-.card-body .more{display:inline-block;margin-top:10px}
+.card-body{padding:12px 14px 14px}
+.card-body h3{font-size:14.5px;font-weight:600}
+.card-body p{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.7}
 
 /* contact */
 .contact{
@@ -256,9 +266,8 @@ img{max-width:100%;display:block}
 /* responsive */
 @media (max-width:900px){
   .about-grid{grid-template-columns:1fr;gap:24px}
-  .svc-grid{grid-template-columns:repeat(2,1fr)}
-  .svc-cta{grid-column:span 2}
-  .grid{grid-template-columns:repeat(2,1fr)}
+  .sblock{grid-template-columns:1fr;gap:18px}
+  .grid{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:620px){
   body{font-size:16px}
@@ -270,14 +279,12 @@ img{max-width:100%;display:block}
   .hero{padding:52px 18px 52px}
   .logo-badge{width:168px;height:168px;margin-bottom:24px}
   .section{padding:48px 18px}
-  .svc-grid{grid-template-columns:1fr;gap:14px}
-  .svc-cta{grid-column:span 1}
-  .grid{grid-template-columns:repeat(2,1fr);gap:14px}
-  .card-body{padding:12px 13px 14px}
-  .card-body h3{font-size:14.5px;line-height:1.5}
-  .card-body p{font-size:12.5px;margin-top:2px}
-  .card-body .more{font-size:12.5px}
-  .zoom{width:28px;height:28px;font-size:13px}
+  .sblock{padding:18px 16px;gap:16px}
+  .sblock h3{font-size:18px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .card-body{padding:10px 11px 12px}
+  .card-body h3{font-size:13.5px;line-height:1.5}
+  .card-body p{font-size:11.5px}
 }
 </style>
 </head>
@@ -337,7 +344,7 @@ img{max-width:100%;display:block}
       <p class="hero-line">كاشير ومخزون، شيتات إكسل، بوت واتساب، منيو وهوية، وريلز — كل حاجة تشتغل من أول يوم، بسعر مكتوب.</p>
       <div class="hero-actions">
         <a class="btn btn-solid" href="#services">شوف الخدمات والأسعار</a>
-        <a class="btn btn-ghost" href="#contact">كلّمنا على واتساب</a>
+        <a class="btn btn-ghost" href="#work">شوف سجل الأعمال</a>
       </div>
     </div>
   </section>
@@ -355,7 +362,7 @@ img{max-width:100%;display:block}
         <div class="stats">
           <div class="stat"><b>2.2 مليون</b><span>مشاهدة في 7 أيام</span></div>
           <div class="stat"><b>10 خدمات</b><span>بأسعار مكتوبة</span></div>
-          <div class="stat"><b>من ويتر لمدير</b><span>خبرة كافيهات</span></div>
+          <div class="stat"><b>18 نموذج</b><span>شغل حقيقي تحت</span></div>
         </div>
         <ul class="chips">
           <li>كاشير ومخزون</li>
@@ -371,162 +378,191 @@ img{max-width:100%;display:block}
 
   <section id="services" class="section services">
     <h2 class="section-title"><span>الخدمات</span></h2>
-    <p class="section-sub">كل خدمة بصفحتها: المشكلة اللي بتحلها، اللي بتاخده بالتفصيل، والسعر. من غير مفاوضات على رقم مخفي.</p>
-    <div class="svc-grid">
-      <article class="svc">
-        <h3>كاشير ومخزون للكافيهات</h3>
-        <p>طلبات على الترابيزات، خصم تلقائي من المخزون بالجرام، جرد يكشف النقص المشبوه، وتقارير يومية.</p>
-        <div class="svc-foot">
-          <div class="price">1500 جنيه<small>بدون تركيب</small><span class="price-note">2000 جنيه مع التركيب</span></div>
-          <a class="more" href="cashier.html">التفاصيل ←</a>
+    <p class="section-sub">كل خدمة بلوك لوحدها: اللي بتاخده، السعر، وسجل أعمال من شغل حقيقي — دوس على أي صورة تتفرج عليها كبيرة.</p>
+    <div class="blocks">
+
+      <article class="sblock">
+        <div class="sblock-info">
+          <span class="sblock-num">01</span>
+          <h3>كاشير ومخزون للكافيهات</h3>
+          <p>طلبات على الترابيزات، خصم تلقائي من المخزون بالجرام، جرد يكشف النقص المشبوه، وتقارير يومية. يشتغل أوفلاين من الموبايل والتابلت والكمبيوتر.</p>
+          <div class="sblock-foot">
+            <div class="price">1500 جنيه<small>بدون تركيب</small><span class="price-note">2000 جنيه مع التركيب</span></div>
+            <a class="more" href="cashier.html">التفاصيل ←</a>
+          </div>
+        </div>
+        <div class="sblock-work">
+          <button class="thumb solo" type="button" data-full="2-cafe-pos-poster.jpg" aria-label="تكبير صورة برنامج الكاشير"><img src="2-cafe-pos-poster.jpg" alt="برنامج كاشير ومخزون للكافيهات" loading="lazy"></button>
         </div>
       </article>
-      <article class="svc">
-        <h3>شيت تكاليف بالجرام</h3>
-        <p>تعرف تكلفة كل كوباية وربح كل صنف قبل ما ترفع سعره أو تسيبه.</p>
-        <div class="svc-foot">
-          <div class="price">399 جنيه<small>دفعة واحدة</small></div>
-          <a class="more" href="costing.html">التفاصيل ←</a>
+
+      <article class="sblock">
+        <div class="sblock-info">
+          <span class="sblock-num">02</span>
+          <h3>شيت تكاليف بالجرام</h3>
+          <p>تعرف تكلفة كل كوباية وربح كل صنف قبل ما ترفع سعره أو تسيبه، بأسعار الخامات الحقيقية عندك.</p>
+          <div class="sblock-foot">
+            <div class="price">399 جنيه<small>دفعة واحدة</small></div>
+            <a class="more" href="costing.html">التفاصيل ←</a>
+          </div>
+        </div>
+        <div class="sblock-work">
+          <a class="slot" href="https://wa.me/201065732515?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B4%D9%88%D9%81%20%D8%B9%D9%8A%D9%86%D8%A9%20%D9%85%D9%86%20%D8%B4%D9%8A%D8%AA%20%D8%A7%D9%84%D8%AA%D9%83%D8%A7%D9%84%D9%8A%D9%81." target="_blank" rel="noopener"><b>عينة مجانية على واتساب</b>نبعتلك شيت تكاليف جاهز بأصنافك قبل ما تدفع</a>
         </div>
       </article>
-      <article class="svc">
-        <h3>نظام مالي متكامل 17 شيت</h3>
-        <p>حركة يومية، مصروفات، موظفين وسلف، هالك، مخزون، وتقارير شهرية لكل فرع.</p>
-        <div class="svc-foot">
-          <div class="price">1490 جنيه<small>دفعة واحدة</small></div>
-          <a class="more" href="financial.html">التفاصيل ←</a>
+
+      <article class="sblock">
+        <div class="sblock-info">
+          <span class="sblock-num">03</span>
+          <h3>نظام مالي متكامل 17 شيت</h3>
+          <p>حركة يومية، مصروفات، موظفين وسلف، هالك، مخزون، وتقارير شهرية لكل فرع — في ملف واحد.</p>
+          <div class="sblock-foot">
+            <div class="price">1490 جنيه<small>دفعة واحدة</small></div>
+            <a class="more" href="financial.html">التفاصيل ←</a>
+          </div>
+        </div>
+        <div class="sblock-work">
+          <button class="thumb solo wide" type="button" data-full="7-fin.jpg" aria-label="تكبير صورة النظام المالي"><img src="7-fin.jpg" alt="نظام مالي متكامل على إكسل" loading="lazy"></button>
         </div>
       </article>
-      <article class="svc">
-        <h3>بوت واتساب للمحلات</h3>
-        <p>يرد على العملاء في ثواني، وياخد أوردر كامل بالعنوان والإجمالي، ويبعت الطلبات لصاحب المحل.</p>
-        <div class="svc-foot">
-          <div class="price">2500 جنيه<small>إعداد</small><span class="price-note">أول 3 عملاء 1250 · شهري 750</span></div>
-          <a class="more" href="whatsapp-bot.html">التفاصيل ←</a>
+
+      <article class="sblock">
+        <div class="sblock-info">
+          <span class="sblock-num">04</span>
+          <h3>بوت واتساب للمحلات</h3>
+          <p>يرد على العملاء في ثواني، وياخد أوردر كامل بالعنوان والإجمالي، ويبعت الطلبات لصاحب المحل.</p>
+          <div class="sblock-foot">
+            <div class="price">2500 جنيه<small>إعداد</small><span class="price-note">أول 3 عملاء 1250 · شهري 750</span></div>
+            <a class="more" href="whatsapp-bot.html">التفاصيل ←</a>
+          </div>
+        </div>
+        <div class="sblock-work">
+          <a class="slot" href="https://wa.me/201065732515?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AC%D8%B1%D8%A8%20%D8%A8%D9%88%D8%AA%20%D8%A7%D9%84%D9%88%D8%A7%D8%AA%D8%B3%D8%A7%D8%A8." target="_blank" rel="noopener"><b>جرّبه بنفسك</b>ابعت رسالة على واتساب وشوف البوت بيرد وبياخد الأوردر</a>
         </div>
       </article>
-      <article class="svc">
-        <h3>ريل جاهز بصوت وكابشن</h3>
-        <p>فكرة وسكربت وتعليق صوتي ومونتاج وكابشن متزامن، جاهز للنشر على صفحتك.</p>
-        <div class="svc-foot">
-          <div class="price">450 جنيه<small>للريل الواحد</small></div>
-          <a class="more" href="reel.html">التفاصيل ←</a>
+
+      <article class="sblock">
+        <div class="sblock-info">
+          <span class="sblock-num">05</span>
+          <h3>ريل جاهز بصوت وكابشن</h3>
+          <p>فكرة وسكربت وتعليق صوتي ومونتاج وكابشن متزامن، جاهز للنشر على صفحتك.</p>
+          <div class="sblock-foot">
+            <div class="price">450 جنيه<small>للريل الواحد</small></div>
+            <a class="more" href="reel.html">التفاصيل ←</a>
+          </div>
+        </div>
+        <div class="sblock-work">
+          <button class="thumb" type="button" data-full="burger.jpg" aria-label="تكبير إعلان برجر"><img src="burger.jpg" alt="إعلان برجر بالذكاء الاصطناعي" loading="lazy"></button>
+          <button class="thumb" type="button" data-full="glow.jpg" aria-label="تكبير إعلان GLOW"><img src="glow.jpg" alt="إعلان سيروم GLOW" loading="lazy"></button>
+          <button class="thumb" type="button" data-full="villa.jpg" aria-label="تكبير إعلان عقاري"><img src="villa.jpg" alt="إعلان عقاري لفيلا" loading="lazy"></button>
         </div>
       </article>
-      <article class="svc">
-        <h3>منيو وكتالوج وهوية بصرية</h3>
-        <p>منيو بالعربي أو الإنجليزي، كتالوج منتجات، وهوية كاملة: لوجو وكروت وأكياس وواجهة.</p>
-        <div class="svc-foot">
-          <div class="price">400 جنيه<small>المنيو</small><span class="price-note">السعر النهائي بيتقال قبل الشغل</span></div>
-          <a class="more" href="menu-brand.html">التفاصيل ←</a>
+
+      <article class="sblock">
+        <div class="sblock-info">
+          <span class="sblock-num">06</span>
+          <h3>منيو وكتالوج وهوية بصرية</h3>
+          <p>منيو بالعربي أو الإنجليزي، كتالوج منتجات، وهوية كاملة: لوجو وكروت وأكياس وواجهة محل.</p>
+          <div class="sblock-foot">
+            <div class="price">400 جنيه<small>المنيو</small><span class="price-note">السعر النهائي بيتقال قبل الشغل</span></div>
+            <a class="more" href="menu-brand.html">التفاصيل ←</a>
+          </div>
+        </div>
+        <div class="sblock-work">
+          <button class="thumb" type="button" data-full="1-menu.jpg" aria-label="تكبير منيو لافندر"><img src="1-menu.jpg" alt="منيو كافيه لافندر" loading="lazy"></button>
+          <button class="thumb" type="button" data-full="concept4.jpg" aria-label="تكبير منيو مشروبات"><img src="concept4.jpg" alt="منيو مشروبات النخل" loading="lazy"></button>
+          <button class="thumb" type="button" data-full="2-aura.jpg" aria-label="تكبير هوية Aura"><img src="2-aura.jpg" alt="هوية بصرية Aura Coffee" loading="lazy"></button>
+          <button class="thumb" type="button" data-full="delta.jpg" aria-label="تكبير لوجو دلتا"><img src="delta.jpg" alt="لوجو دلتا لحمامات السباحة" loading="lazy"></button>
+          <button class="thumb" type="button" data-full="3-wahaj.jpg" aria-label="تكبير لوجو وهج"><img src="3-wahaj.jpg" alt="لوجو وهج ميديا" loading="lazy"></button>
+          <button class="thumb" type="button" data-full="mu.jpg" aria-label="تكبير لوجو mu"><img src="mu.jpg" alt="لوجو mu Creatives" loading="lazy"></button>
         </div>
       </article>
-      <article class="svc">
-        <h3>موقع أو صفحة طلبات</h3>
-        <p>صفحة سريعة تفتح على الموبايل، فيها المنيو والأسعار وزر واتساب، ولينك واحد للبايو.</p>
-        <div class="svc-foot">
-          <div class="price">عرض سعر<small>حسب عدد الصفحات</small></div>
-          <a class="more" href="website.html">التفاصيل ←</a>
+
+      <article class="sblock">
+        <div class="sblock-info">
+          <span class="sblock-num">07</span>
+          <h3>موقع أو صفحة طلبات</h3>
+          <p>صفحة سريعة تفتح على الموبايل، فيها المنيو والأسعار وزر واتساب، ولينك واحد للبايو.</p>
+          <div class="sblock-foot">
+            <div class="price">عرض سعر<small>حسب عدد الصفحات</small></div>
+            <a class="more" href="website.html">التفاصيل ←</a>
+          </div>
+        </div>
+        <div class="sblock-work">
+          <button class="thumb solo" type="button" data-full="bookin.jpg" aria-label="تكبير إعلان Bookin"><img src="bookin.jpg" alt="إعلان تطبيق Bookin" loading="lazy"></button>
         </div>
       </article>
-      <article class="svc">
-        <h3>كتابة الأوراق للمحامين والمدرسين</h3>
-        <p>صحف دعاوى ومذكرات وعقود للمحامي، وتحضير وشيتات وامتحانات للمدرس. مكتوبة ومنسقة وجاهزة للطبع.</p>
-        <div class="svc-foot">
-          <div class="price">حسب الشغل</div>
-          <a class="more" href="papers.html">التفاصيل ←</a>
+
+      <article class="sblock">
+        <div class="sblock-info">
+          <span class="sblock-num">08</span>
+          <h3>كتابة الأوراق للمحامين والمدرسين</h3>
+          <p>صحف دعاوى ومذكرات وعقود للمحامي، وتحضير وشيتات وامتحانات للمدرس. مكتوبة ومنسقة وجاهزة للطبع.</p>
+          <div class="sblock-foot">
+            <div class="price">حسب الشغل</div>
+            <a class="more" href="papers.html">التفاصيل ←</a>
+          </div>
+        </div>
+        <div class="sblock-work">
+          <a class="slot" href="https://wa.me/201065732515?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B4%D9%88%D9%81%20%D9%86%D9%85%D9%88%D8%B0%D8%AC%20%D9%85%D9%86%20%D8%A7%D9%84%D8%B4%D8%BA%D9%84." target="_blank" rel="noopener"><b>ابعت الورقة وشوف نموذج</b>بنبعت نموذج منسق من شغلك قبل الاتفاق</a>
         </div>
       </article>
-      <article class="svc">
-        <h3>إعداد المذكرات</h3>
-        <p>مذكرة شرح أو مراجعة نهائية بفهرس وأسئلة وإجابات، جاهزة للطبع والتوزيع على الطلاب.</p>
-        <div class="svc-foot">
-          <div class="price">حسب الشغل</div>
-          <a class="more" href="notes.html">التفاصيل ←</a>
+
+      <article class="sblock">
+        <div class="sblock-info">
+          <span class="sblock-num">09</span>
+          <h3>إعداد المذكرات</h3>
+          <p>مذكرة شرح أو مراجعة نهائية بفهرس وأسئلة وإجابات، جاهزة للطبع والتوزيع على الطلاب.</p>
+          <div class="sblock-foot">
+            <div class="price">حسب الشغل</div>
+            <a class="more" href="notes.html">التفاصيل ←</a>
+          </div>
+        </div>
+        <div class="sblock-work">
+          <a class="slot" href="https://wa.me/201065732515?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B4%D9%88%D9%81%20%D9%86%D9%85%D9%88%D8%B0%D8%AC%20%D9%85%D8%B0%D9%83%D8%B1%D8%A9." target="_blank" rel="noopener"><b>شوف نموذج مذكرة</b>نبعتلك صفحات من مذكرة جاهزة قبل ما تدفع</a>
         </div>
       </article>
-      <article class="svc">
-        <h3>كورس صناعة المحتوى</h3>
-        <p>34 درس فيديو في 8 وحدات، مبني على أرقام من صفحات حقيقية، من أول الفكرة لأول ألف جنيه.</p>
-        <div class="svc-foot">
-          <div class="price">599 جنيه<small>دفعة واحدة</small><span class="price-note">وصول دائم</span></div>
-          <a class="more" href="course.html">التفاصيل ←</a>
+
+      <article class="sblock">
+        <div class="sblock-info">
+          <span class="sblock-num">10</span>
+          <h3>كورس صناعة المحتوى</h3>
+          <p>34 درس فيديو في 8 وحدات، مبني على أرقام من صفحات حقيقية، من أول الفكرة لأول ألف جنيه.</p>
+          <div class="sblock-foot">
+            <div class="price">599 جنيه<small>دفعة واحدة</small><span class="price-note">وصول دائم</span></div>
+            <a class="more" href="course.html">التفاصيل ←</a>
+          </div>
+        </div>
+        <div class="sblock-work">
+          <a class="slot" href="course.html"><b>34 درس · 8 وحدات</b>كل درس وراه رقم حقيقي من إنسايت صفحاتي</a>
         </div>
       </article>
-      <article class="svc svc-cta">
-        <h3>مش عارف تختار؟</h3>
-        <p>ابعتلي صورة من محلك أو منيوك على واتساب، وأنا أقولك إيه اللي محتاجه الأول وإيه اللي مش مستعجل.</p>
-        <div class="svc-foot">
-          <a class="btn btn-solid" href="https://wa.me/201065732515?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AA%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA." target="_blank" rel="noopener">كلّمنا على واتساب</a>
-        </div>
-      </article>
+
     </div>
   </section>
 
   <section id="work" class="section work">
-    <h2 class="section-title"><span>شغلي</span></h2>
-    <p class="section-sub">حاجات شغالة دلوقتي، مش صور — دوس على أي واحدة تتفرج عليها كبيرة.</p>
+    <h2 class="section-title"><span>سجل الأعمال</span></h2>
+    <p class="section-sub">18 نموذج من شغل حقيقي — منيو وهويات وإعلانات وأنظمة. دوس على أي صورة تتفرج عليها كبيرة.</p>
     <div class="grid">
-      <article class="card">
-        <button class="card-media" type="button" data-full="2-cafe-pos-poster.jpg" aria-label="تكبير صورة برنامج كاشير ومخزون">
-          <img src="2-cafe-pos-poster.jpg" alt="برنامج كاشير ومخزون للكافيهات" loading="lazy">
-          <span class="badge">شغل حقيقي</span>
-          <span class="zoom" aria-hidden="true">⤢</span>
-        </button>
-        <div class="card-body">
-          <h3>برنامج كاشير ومخزون</h3>
-          <p>ترابيزات، خصم مخزون بالجرام، جرد، وتقارير. النسخة التجريبية مفتوحة.</p>
-          <a class="more" href="cashier.html">شوف الخدمة ←</a>
-        </div>
-      </article>
-      <article class="card">
-        <button class="card-media" type="button" data-full="1-menu.jpg" aria-label="تكبير صورة منيو كافيه">
-          <img src="1-menu.jpg" alt="منيو كافيه لافندر" loading="lazy">
-          <span class="badge">شغل حقيقي</span>
-          <span class="zoom" aria-hidden="true">⤢</span>
-        </button>
-        <div class="card-body">
-          <h3>منيو كافيه</h3>
-          <p>منيو كامل بأقسام وأحجام وأسعار، جاهز للطباعة وللينك.</p>
-          <a class="more" href="menu-brand.html">شوف الخدمة ←</a>
-        </div>
-      </article>
-      <article class="card">
-        <button class="card-media" type="button" data-full="2-aura.jpg" aria-label="تكبير صورة هوية Aura Coffee">
-          <img src="2-aura.jpg" alt="هوية بصرية Aura Coffee" loading="lazy">
-          <span class="badge">شغل حقيقي</span>
-          <span class="zoom" aria-hidden="true">⤢</span>
-        </button>
-        <div class="card-body">
-          <h3>هوية بصرية — Aura</h3>
-          <p>لوجو وكروت وأكياس وواجهة محل، بهوية واحدة من أول يوم.</p>
-          <a class="more" href="menu-brand.html">شوف الخدمة ←</a>
-        </div>
-      </article>
-      <article class="card">
-        <button class="card-media" type="button" data-full="3-wahaj.jpg" aria-label="تكبير صورة لوجو وهج ميديا">
-          <img src="3-wahaj.jpg" alt="لوجو وهج ميديا" loading="lazy">
-          <span class="badge">شغل حقيقي</span>
-          <span class="zoom" aria-hidden="true">⤢</span>
-        </button>
-        <div class="card-body">
-          <h3>لوجو وهج ميديا</h3>
-          <p>لوجو لشركة إنتاج، بصيغة تتحط على الشغل والمطبوعات.</p>
-          <a class="more" href="menu-brand.html">شوف الخدمة ←</a>
-        </div>
-      </article>
-      <article class="card">
-        <button class="card-media" type="button" data-full="7-fin.jpg" aria-label="تكبير صورة النظام المالي">
-          <img src="7-fin.jpg" alt="نظام مالي متكامل على إكسل" loading="lazy">
-          <span class="badge">شغل حقيقي</span>
-          <span class="zoom" aria-hidden="true">⤢</span>
-        </button>
-        <div class="card-body">
-          <h3>نظام مالي 17 شيت</h3>
-          <p>حركة يومية ومصروفات وموظفين وتقارير شهرية لكل فرع.</p>
-          <a class="more" href="financial.html">شوف النظام ←</a>
-        </div>
-      </article>
+      <article class="card"><button class="card-media" type="button" data-full="2-cafe-pos-poster.jpg" aria-label="تكبير برنامج كاشير"><img src="2-cafe-pos-poster.jpg" alt="برنامج كاشير ومخزون" loading="lazy"><span class="badge">نظام</span></button><div class="card-body"><h3>برنامج كاشير ومخزون</h3><p>كافيه ديشا</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="7-fin.jpg" aria-label="تكبير النظام المالي"><img src="7-fin.jpg" alt="نظام مالي متكامل" loading="lazy"><span class="badge">نظام</span></button><div class="card-body"><h3>نظام مالي 17 شيت</h3><p>حركة ومصروفات وتقارير</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="1-menu.jpg" aria-label="تكبير منيو لافندر"><img src="1-menu.jpg" alt="منيو كافيه لافندر" loading="lazy"><span class="badge">منيو</span></button><div class="card-body"><h3>منيو كافيه لافندر</h3><p>أقسام وأحجام وأسعار</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="concept4.jpg" aria-label="تكبير منيو مشروبات"><img src="concept4.jpg" alt="منيو مشروبات النخل" loading="lazy"><span class="badge">منيو</span></button><div class="card-body"><h3>منيو مشروبات النخل</h3><p>تصميم منيو فاخر</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="2-aura.jpg" aria-label="تكبير هوية Aura"><img src="2-aura.jpg" alt="هوية Aura Coffee" loading="lazy"><span class="badge">هوية</span></button><div class="card-body"><h3>هوية Aura Coffee</h3><p>لوجو وكروت وأكياس</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="concept3.jpg" aria-label="تكبير تغليف Aura"><img src="concept3.jpg" alt="تغليف Aura Coffee" loading="lazy"><span class="badge">هوية</span></button><div class="card-body"><h3>تغليف Aura</h3><p>مطبوعات على المنتج</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="delta.jpg" aria-label="تكبير لوجو دلتا"><img src="delta.jpg" alt="لوجو دلتا" loading="lazy"><span class="badge">لوجو</span></button><div class="card-body"><h3>لوجو دلتا</h3><p>حمامات سباحة ومعدات</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="3-wahaj.jpg" aria-label="تكبير لوجو وهج"><img src="3-wahaj.jpg" alt="لوجو وهج ميديا" loading="lazy"><span class="badge">لوجو</span></button><div class="card-body"><h3>لوجو وهج ميديا</h3><p>شركة إنتاج</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="mu.jpg" aria-label="تكبير لوجو mu"><img src="mu.jpg" alt="لوجو mu Creatives" loading="lazy"><span class="badge">لوجو</span></button><div class="card-body"><h3>لوجو mu Creatives</h3><p>استوديو تصميم</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="burger.jpg" aria-label="تكبير إعلان برجر"><img src="burger.jpg" alt="إعلان برجر" loading="lazy"><span class="badge">إعلان</span></button><div class="card-body"><h3>إعلان برجر</h3><p>تصوير يبيع</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="concept2.jpg" aria-label="تكبير إعلان برجر 2"><img src="concept2.jpg" alt="إعلان برجر بالحق" loading="lazy"><span class="badge">إعلان</span></button><div class="card-body"><h3>إعلان بالحق يحدد</h3><p>بوستر مطعم</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="concept1.jpg" aria-label="تكبير إعلان حلويات"><img src="concept1.jpg" alt="إعلان حلويات بالفستق" loading="lazy"><span class="badge">إعلان</span></button><div class="card-body"><h3>حلويات بالفستق</h3><p>بوستر منتج</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="concept6.jpg" aria-label="تكبير إعلان مخبوزات"><img src="concept6.jpg" alt="إعلان مخبوزات" loading="lazy"><span class="badge">إعلان</span></button><div class="card-body"><h3>صباح أحلى</h3><p>بوستر مخبوزات</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="glow.jpg" aria-label="تكبير إعلان GLOW"><img src="glow.jpg" alt="إعلان سيروم GLOW" loading="lazy"><span class="badge">إعلان</span></button><div class="card-body"><h3>GLOW</h3><p>سيروم — إعلان منتج</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="herbal.jpg" aria-label="تكبير إعلان زنجار"><img src="herbal.jpg" alt="إعلان منتج زنجار" loading="lazy"><span class="badge">إعلان</span></button><div class="card-body"><h3>زنجار</h3><p>منتج طبيعي</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="villa.jpg" aria-label="تكبير إعلان عقاري"><img src="villa.jpg" alt="إعلان فيلا" loading="lazy"><span class="badge">إعلان</span></button><div class="card-body"><h3>فيلا للبيع</h3><p>إعلان عقاري</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="staging.jpg" aria-label="تكبير تأثيث صور"><img src="staging.jpg" alt="تأثيث صور عقارية" loading="lazy"><span class="badge">صور</span></button><div class="card-body"><h3>تأثيث صور</h3><p>قبل وبعد لوحدة فاضية</p></div></article>
+      <article class="card"><button class="card-media" type="button" data-full="bookin.jpg" aria-label="تكبير إعلان Bookin"><img src="bookin.jpg" alt="إعلان تطبيق Bookin" loading="lazy"><span class="badge">إعلان</span></button><div class="card-body"><h3>Bookin</h3><p>إعلان تطبيق حجز</p></div></article>
     </div>
   </section>
 
@@ -562,10 +598,12 @@ img{max-width:100%;display:block}
   (function(){
     var box = document.getElementById('lightbox');
     var big = document.getElementById('lightbox-img');
-    document.querySelectorAll('.card-media').forEach(function(btn){
-      btn.addEventListener('click', function(){
+    document.querySelectorAll('[data-full]').forEach(function(btn){
+      btn.addEventListener('click', function(e){
+        e.preventDefault();
         big.src = btn.getAttribute('data-full');
-        big.alt = btn.querySelector('img') ? btn.querySelector('img').alt : '';
+        var im = btn.querySelector('img');
+        big.alt = im ? im.alt : '';
         box.classList.add('open');
       });
     });
