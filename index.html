@@ -205,6 +205,25 @@ img{max-width:100%;display:block}
 .card-body h3{font-size:14.5px;font-weight:600}
 .card-body p{margin:2px 0 0;font-size:12.5px;color:var(--muted);line-height:1.7}
 
+
+/* projects */
+.projects{border-top:1px solid rgba(62,207,178,0.10)}
+.proj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.proj{
+  display:flex;flex-direction:column;border-radius:16px;padding:20px 20px 18px;
+  background:var(--bg2);border:1px solid rgba(255,255,255,0.06);
+  box-shadow:0 14px 34px rgba(0,0,0,0.35);transition:transform .2s ease,border-color .2s ease;
+}
+.proj:hover{transform:translateY(-3px);border-color:rgba(62,207,178,0.32)}
+.tag{align-self:flex-start;font-size:11.5px;font-weight:700;color:var(--accent);border:1px solid rgba(62,207,178,0.35);border-radius:999px;padding:1px 10px;margin-bottom:9px;line-height:1.9}
+.proj h3{font-size:17.5px;font-weight:700}
+.proj .problem{margin:8px 0 0;font-size:14px;color:#CFE0DC}
+.proj .done{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.proj .done b{color:var(--accent);font-weight:600}
+.proj a.go{margin-top:14px;font-size:14px;font-weight:600;color:var(--accent)}
+.proj-slot{margin-top:14px;border:1px dashed rgba(62,207,178,0.30);border-radius:12px;background:rgba(62,207,178,0.03);color:var(--muted);font-size:13px;text-align:center;padding:14px}
+@media (max-width:900px){.proj-grid{grid-template-columns:1fr}}
+
 /* contact */
 .contact{
   text-align:center;border-top:1px solid rgba(62,207,178,0.10);
@@ -276,6 +295,10 @@ img{max-width:100%;display:block}
   .nav-wa{padding:7px 11px;font-size:13px;gap:5px}
   .nav-wa .wa-ico{width:15px;height:15px}
   .nav-name{display:none}
+  .nav-links{gap:13px;font-size:13.5px}
+  .nav-links a:nth-child(4),.nav-links a:nth-child(5){display:none}
+  .nav-wa{padding:8px 9px}
+  .nav-wa > span{display:none}
   .hero{padding:52px 18px 52px}
   .logo-badge{width:168px;height:168px;margin-bottom:24px}
   .section{padding:48px 18px}
@@ -302,6 +325,7 @@ img{max-width:100%;display:block}
   <nav class="nav-links">
     <a href="#services">الخدمات</a>
     <a href="#work">شغلي</a>
+    <a href="#projects">مشاريع</a>
     <a href="#why">ليه أنا</a>
     <a href="#contact">تواصل</a>
   </nav>
@@ -361,7 +385,7 @@ img{max-width:100%;display:block}
       <div>
         <div class="stats">
           <div class="stat"><b>2.2 مليون</b><span>مشاهدة في 7 أيام</span></div>
-          <div class="stat"><b>10 خدمات</b><span>بأسعار مكتوبة</span></div>
+          <div class="stat"><b>13 خدمة</b><span>بأسعار مكتوبة</span></div>
           <div class="stat"><b>18 نموذج</b><span>شغل حقيقي تحت</span></div>
         </div>
         <ul class="chips">
@@ -538,6 +562,52 @@ img{max-width:100%;display:block}
         </div>
       </article>
 
+
+      <article class="sblock">
+        <div class="sblock-info">
+          <span class="sblock-num">11</span>
+          <h3>تصميم وتطوير مواقع</h3>
+          <p>موقع كامل أو صفحة واحدة: خدمات وأسعار وشغل سابق وزر واتساب، ولو محتاج حسابات ولوحة إدارة ودفع وتقارير، بنعمله كمان.</p>
+          <div class="sblock-foot">
+            <div class="price">عرض سعر<small>حسب الصفحات والوظائف</small></div>
+            <a class="more" href="web-dev.html">التفاصيل ←</a>
+          </div>
+        </div>
+        <div class="sblock-work">
+          <a class="slot" href="https://mustafaibrahim-lgtm.github.io/clientflow/" target="_blank" rel="noopener"><b>ClientFlow</b>بوابة يسلّم فيها الفريلانسر الشغل ويوافق عليه العميل</a>
+        </div>
+      </article>
+
+      <article class="sblock">
+        <div class="sblock-info">
+          <span class="sblock-num">12</span>
+          <h3>بناء تطبيقات موبايل</h3>
+          <p>تطبيق يشتغل على الموبايل والتابلت والكمبيوتر من نفس اللينك، ويتثبّت على الشاشة، ويفضل شغال أوفلاين.</p>
+          <div class="sblock-foot">
+            <div class="price">عرض سعر<small>حسب الوظائف</small></div>
+            <a class="more" href="apps.html">التفاصيل ←</a>
+          </div>
+        </div>
+        <div class="sblock-work">
+          <a class="slot" href="https://mustafaibrahim-lgtm.github.io/cafe-pos/" target="_blank" rel="noopener"><b>جرّب تطبيق الكاشير</b>شغال على موبايلك من غير تحميل</a>
+        </div>
+      </article>
+
+      <article class="sblock">
+        <div class="sblock-info">
+          <span class="sblock-num">13</span>
+          <h3>منصة تعليمية للمدرسين</h3>
+          <p>مدرسين وطلاب في مكان واحد: طلب انضمام ومراجعة، تسعير الحصص، حجز ودفع على محفظة المنصة، وكشف مستحقات لكل مدرس.</p>
+          <div class="sblock-foot">
+            <div class="price">عرض سعر<small>حسب عدد المدرسين</small></div>
+            <a class="more" href="teachers-platform.html">التفاصيل ←</a>
+          </div>
+        </div>
+        <div class="sblock-work">
+          <a class="slot" href="https://mustafaibrahim-lgtm.github.io/hessa/" target="_blank" rel="noopener"><b>حصة — شغالة</b>منصة مدرسين بحجز ودفع وعمولة</a>
+        </div>
+      </article>
+
     </div>
   </section>
 
@@ -563,6 +633,87 @@ img{max-width:100%;display:block}
       <article class="card"><button class="card-media" type="button" data-full="villa.jpg" aria-label="تكبير إعلان عقاري"><img src="villa.jpg" alt="إعلان فيلا" loading="lazy"><span class="badge">إعلان</span></button><div class="card-body"><h3>فيلا للبيع</h3><p>إعلان عقاري</p></div></article>
       <article class="card"><button class="card-media" type="button" data-full="staging.jpg" aria-label="تكبير تأثيث صور"><img src="staging.jpg" alt="تأثيث صور عقارية" loading="lazy"><span class="badge">صور</span></button><div class="card-body"><h3>تأثيث صور</h3><p>قبل وبعد لوحدة فاضية</p></div></article>
       <article class="card"><button class="card-media" type="button" data-full="bookin.jpg" aria-label="تكبير إعلان Bookin"><img src="bookin.jpg" alt="إعلان تطبيق Bookin" loading="lazy"><span class="badge">إعلان</span></button><div class="card-body"><h3>Bookin</h3><p>إعلان تطبيق حجز</p></div></article>
+    </div>
+  </section>
+
+
+  <section id="projects" class="section projects">
+    <h2 class="section-title"><span>مشاريع شغالة</span></h2>
+    <p class="section-sub">مش صور ولا عرض تقديمي — مواقع وتطبيقات تقدر تفتحها وتجرّبها من موبايلك دلوقتي.</p>
+    <div class="proj-grid">
+
+      <article class="proj">
+        <span class="tag">موقع + قاعدة بيانات</span>
+        <h3>ClientFlow</h3>
+        <p class="problem">المشكلة: الفريلانسر بيسلّم الشغل على واتساب، والعميل بيرد على نسخة قديمة، والموافقة بتضيع في المحادثات.</p>
+        <p class="done"><b>اللي اتعمل:</b> بوابة يفتحها الفريلانسر، يرفع فيها الملفات والنسخ، ويبعت للعميل لينك يوافق منه من غير ما يعمل حساب. فيه خطط مدفوعة وتأكيد دفع يدوي.</p>
+        <a class="go" href="https://mustafaibrahim-lgtm.github.io/clientflow/" target="_blank" rel="noopener">افتح ClientFlow ←</a>
+      </article>
+
+      <article class="proj">
+        <span class="tag">منصة تعليمية</span>
+        <h3>حصة — منصة المدرسين</h3>
+        <p class="problem">المشكلة: حصص بتتباع من واتساب، مواعيد متلخبطة، ودفع بيتأكد بالصورة، ومفيش سجل لمستحقات كل مدرس.</p>
+        <p class="done"><b>اللي اتعمل:</b> تسجيل مدرسين بمراجعة وتفعيل من الإدارة، كل مدرس بيسعّر حصصه ويعمل حسابات طلابه، الطالب يحجز ويدفع على محفظة المنصة، والعمولة والمستحقات بتتحسب تلقائي (15% في فترة الإطلاق).</p>
+        <a class="go" href="https://mustafaibrahim-lgtm.github.io/hessa/" target="_blank" rel="noopener">افتح حصة ←</a>
+      </article>
+
+      <article class="proj">
+        <span class="tag">تطبيق كاشير</span>
+        <h3>نظام الكاشير والمخزون</h3>
+        <p class="problem">المشكلة: المحل بيشتغل بدفتر وورقة، البضاعة بتخلص ومحدش عارف، والجرد بيطلع فرق من غير سبب.</p>
+        <p class="done"><b>اللي اتعمل:</b> شاشات كاشير ومطبخ ومخزون وجرد وتقارير، خصم تلقائي بالجرام مع كل صنف، وجرد بيعلّم النقص فوق 5% بالأحمر. شغال أوفلاين ومتثبّت من المتصفح، وفيه نسخة أندرويد.</p>
+        <a class="go" href="https://mustafaibrahim-lgtm.github.io/cafe-pos/" target="_blank" rel="noopener">جرّبه من موبايلك ←</a>
+      </article>
+
+      <article class="proj">
+        <span class="tag">بوت واتساب</span>
+        <h3>بوت للمحلات — ديمو مودرن كريم</h3>
+        <p class="problem">المشكلة: صاحب المحل بيرد على نفس الأسئلة طول اليوم، والأوردرات بتتوه في المحادثات.</p>
+        <p class="done"><b>اللي اتعمل:</b> بوت على منتجات المحل الحقيقية: بيرد على الأسعار والمعارض، وياخد أوردر كامل، وبيوصل لصاحب المحل على صفحة طلبات. وفيه لوحة إدارة يعدّل منها المنتجات.</p>
+        <a class="go" href="https://whatsapp-bot.mustafa-bot-7x2.workers.dev/demo-furniture" target="_blank" rel="noopener">جرّب البوت ←</a>
+      </article>
+
+      <article class="proj">
+        <span class="tag">نظام مالي</span>
+        <h3>نظام مالي متكامل 17 شيت</h3>
+        <p class="problem">المشكلة: الكافيه بيدير فلوسه في أكتر من ملف، ومحدش عارف ربح الفرع الحقيقي آخر الشهر.</p>
+        <p class="done"><b>اللي اتعمل:</b> ملف إكسل واحد: حركة يومية، 18 نوع مصروف، موظفين وسلف، هالك، مخزون، تكلفة الأصناف، ولوحة وتقارير شهرية لحد 6 فروع.</p>
+        <a class="go" href="financial.html">شوف النظام ←</a>
+      </article>
+
+      <article class="proj">
+        <span class="tag">متجر إلكتروني</span>
+        <h3>متجر بساطة — ستوديو ديشا</h3>
+        <p class="problem">المشكلة: منتجات رقمية وخدمات بتتبيع بالرسايل، وكل عميل بيستنى رد قبل ما يستلم.</p>
+        <p class="done"><b>اللي اتعمل:</b> متجر عليه المنتجات الرقمية والخدمات بأسعارها، والوصول فوري بعد الدفع، والتحصيل على المحفظة.</p>
+        <a class="go" href="https://cafe-systems.basata.shop" target="_blank" rel="noopener">افتح المتجر ←</a>
+      </article>
+
+      <article class="proj">
+        <span class="tag">صفحة حجز</span>
+        <h3>صفحة الأكاديمية والحجز</h3>
+        <p class="problem">المشكلة: طالب عايز يعرف الصفوف والمواعيد ويطلب معاد، وكل ده بيتسأل على واتساب.</p>
+        <p class="done"><b>اللي اتعمل:</b> صفحة للمدرس: الصفوف، مساحة الطالب، وطلب معاد حصة، مع تعريف بالحصص الفردية والمجموعة الصغيرة.</p>
+        <a class="go" href="https://mustafaibrahim-lgtm.github.io/academy.html" target="_blank" rel="noopener">افتح الصفحة ←</a>
+      </article>
+
+      <article class="proj">
+        <span class="tag">تطبيق موبايل</span>
+        <h3>Bookin</h3>
+        <p class="problem">المشكلة: الحجز في الأماكن بيتم بالتليفون والرسايل، والمواعيد بتتكرر وتتلغى من غير سجل.</p>
+        <p class="done"><b>اللي اتعمل:</b> تطبيق حجز عملته بنفسي من الأول: العميل يحجز من الموبايل في خطوات قليلة، وصاحب المكان بيدير المواعيد من لوحة عنده.</p>
+        <div class="proj-slot">مكان صور التطبيق — مستني سكرين شوت من الموبايل</div>
+      </article>
+
+      <article class="proj">
+        <span class="tag">منتجات رقمية</span>
+        <h3>مذكرات وكورس</h3>
+        <p class="problem">المشكلة: المذكرات والكورس بيتبيعوا بالرسايل، وكل حد بيسأل «ابعتلي اللينك».</p>
+        <p class="done"><b>اللي اتعمل:</b> صفحة للمذكرات (ملازم وليدليل المدرس لكل صف) وصفحة للكورس (34 درس)، والدفع على المحفظة والكود بيفتح المحتوى.</p>
+        <a class="go" href="molakha.html">صفحة المذكرات ←</a>
+      </article>
+
     </div>
   </section>
 

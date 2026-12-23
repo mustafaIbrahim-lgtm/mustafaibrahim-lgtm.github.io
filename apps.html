@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بناء تطبيقات موبايل | ستوديو ديشا</title>
+<meta name="description" content="تطبيق يشتغل على الموبايل والكمبيوتر من نفس اللينك، ويفضل شغال أوفلاين.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0e0f'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%233ecfb2' stroke-width='2.5'/%3E%3C/svg%3E" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Playfair+Display:wght@500;600&display=swap">
+<style>
+:root{--bg:#0A0E0F;--bg2:#0F1517;--line:rgba(62,207,178,.22);--accent:#3ECFB2;--text:#EEF3F2;--muted:#9AABA8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Cairo',system-ui,sans-serif;font-size:17px;line-height:1.95;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:860px;margin:0 auto;padding:0 22px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 22px;background:rgba(10,14,15,.86);backdrop-filter:blur(10px);border-bottom:1px solid rgba(62,207,178,.14)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600}
+.mark{width:36px;height:36px}
+.back{font-size:14px;color:var(--muted)}
+.back:hover{color:var(--accent)}
+header.hero{padding:54px 0 26px}
+.eyebrow{margin:0 0 10px;font-size:14.5px;font-weight:600;color:var(--accent)}
+h1{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:clamp(28px,5vw,42px);letter-spacing:.04em;line-height:1.25;background:linear-gradient(120deg,#C6FFF2,#3ECFB2 55%,#1D8D7A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:14px 0 0;font-size:17.5px;color:var(--muted)}
+.price{display:flex;align-items:baseline;gap:10px;margin:26px 0 0;font-size:24px;font-weight:700;color:var(--accent)}
+.price small{font-size:14px;font-weight:600;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 26px;border-radius:999px;font-weight:600;font-size:16px;background:linear-gradient(120deg,#8CF6DE,#3ECFB2 55%,#25A98F);color:#062018;box-shadow:0 12px 30px rgba(62,207,178,.2);margin-top:18px}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);box-shadow:none;margin-inline-start:10px}
+section{padding:26px 0}
+h2{margin:0 0 14px;font-size:22px;display:flex;align-items:center;gap:12px}
+h2::before{content:"";width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:linear-gradient(135deg,#8CF6DE,#25A98F);box-shadow:0 0 14px rgba(62,207,178,.45)}
+ul{margin:0;padding:0 20px 0 0;color:#DFEDE9}
+li{margin-bottom:9px}
+.card{border-radius:16px;padding:20px 22px;background:var(--bg2);border:1px solid rgba(255,255,255,.06);margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.card a{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:var(--accent)}
+.foot{border-top:1px solid rgba(62,207,178,.12);margin-top:34px;padding:24px 0 40px;text-align:center;font-size:13.5px;color:#7E8F8C}
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="brand" href="index.html">
+    <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#0F1517" stroke="#3ECFB2" stroke-width="2.5"/><text x="50" y="52" text-anchor="middle" font-family="Playfair Display,serif" font-size="30" fill="#3ECFB2">SD</text><text x="50" y="70" text-anchor="middle" font-family="Cairo,sans-serif" font-size="8" letter-spacing="1.4" fill="#8CF6DE">STUDIO</text></svg>
+    <span>ستوديو ديشا</span>
+  </a>
+  <a class="back" href="index.html#services">كل الخدمات ←</a>
+</div>
+<div class="wrap">
+<header class="hero">
+  <p class="eyebrow">خدمة · ستوديو ديشا</p>
+  <h1>بناء تطبيقات موبايل</h1>
+  <p class="lead">تطبيق يشتغل على الموبايل والتابلت والكمبيوتر من نفس اللينك، ويفضل شغال بدون إنترنت، ويتثبّت على الشاشة زي أي تطبيق.</p>
+  <div class="price">عرض سعر <small>حسب الوظائف المطلوبة</small></div>
+  <a class="btn" href="https://wa.me/201065732515?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AA%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A9.">اطلبه على واتساب</a>
+  <a class="btn ghost" href="index.html#work">شوف شغل حقيقي</a>
+</header>
+<section>
+<h2>المشكلة اللي بيحلها</h2>
+<ul>
+<li>برامج الكاشير والمحلات بتبقى غالية وباشتراك سنوي، والمحل الصغير مش قدّها.</li>
+<li>الموظف بيشتغل من دفتر وورقة، والبضاعة بتخلص ومحدش عارف.</li>
+<li>الإنترنت بيقطع في المحل، فالبرنامج بيقف معاه.</li>
+</ul>
+</section>
+<section>
+<h2>اللي بتاخده</h2>
+<ul>
+<li>تطبيق ويب يتثبّت على شاشة الموبايل، وبيشتغل أوفلاين، والبيانات بتتزامن لما النت يرجع.</li>
+<li>شاشات للكاشير والمطبخ والمخزون والجرد والتقارير.</li>
+<li>خصم المخزون بالجرام مع كل صنف بيتباع، وتنبيه قبل ما الخامة تخلص.</li>
+<li>نسخة أندرويد (APK) من نفس الكود لو محتاج ملف يتنزّل.</li>
+<li>ترخيص بكود باسم المحل، وتحديثات مجانية، وضمان سنتين على البرنامج.</li>
+</ul>
+</section>
+<section>
+<h2>شغل حقيقي في النوع ده</h2>
+<div class="card"><h3>كاشير ومخزون للكافيهات</h3><p>ترابيزات، مطبخ، مخزون بالجرام، جرد بيعلّم النقص فوق 5% بالأحمر، وتقارير يومية. شغال أوفلاين ومتثبّت من المتصفح.</p><a href="https://mustafaibrahim-lgtm.github.io/cafe-pos/" target="_blank" rel="noopener">جرّبه من موبايلك ←</a></div>
+<div class="card"><h3>Bookin</h3><p>تطبيق حجز عملته بنفسي: الحجز بيتم من الموبايل في خطوات قليلة، وفيه لوحة لصاحب المكان. جاهز أعرض صوره على الموقع.</p></div>
+</section>
+<section>
+<h2>السعر</h2>
+<p>عرض سعر مكتوب قبل الشغل، حسب الشاشات والوظائف. الترخيص مرة واحدة، ومن غير اشتراك شهري.</p>
+</section>
+<div class="foot">© ٢٠٢٦ ستوديو ديشا — مصطفى إبراهيم · <a href="https://wa.me/201065732515">01065732515</a></div>
+</div>
+</body>
+</html>
