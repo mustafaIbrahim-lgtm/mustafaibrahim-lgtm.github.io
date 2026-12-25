@@ -516,9 +516,12 @@ async function runMfa(){
   if(stored){ const o=JSON.parse(stored); secret=o.secret; factorId=o.id; }
   else {
     const list = await authReq('GET','factors',null,S.access_token);
-    const facs = (list.data && (list.data.all || list.data.factors)) || [];
+    const facs = Array.isArray(list.data) ? list.data : ((list.data && (list.data.all || list.data.factors)) || []);
     for(const f of facs){ if(f.factor_type==='totp') await authReq('DELETE','factors/'+f.id,null,S.access_token); }
-    const en = await authReq('POST','factors',{factor_type:'totp',friendly_name:'Hessa admin'},S.access_token);
+    let en = await authReq('POST','factors',{factor_type:'totp',friendly_name:'Hessa admin'},S.access_token);
+    if(!en.ok && en.data && en.data.error_code==='mfa_factor_name_conflict'){
+      en = await authReq('POST','factors',{factor_type:'totp',friendly_name:'Hessa admin '+Date.now()},S.access_token);
+    }
     if(!en.ok || !en.data.totp){ st.textContent = 'فشل تسجيل العامل: '+JSON.stringify(en.data).slice(0,120); return; }
     secret = en.data.totp.secret; factorId = en.data.id;
     localStorage.setItem('hessa.totp', JSON.stringify({id:factorId, secret}));
