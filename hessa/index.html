@@ -515,8 +515,7 @@ async function runMfa(){
   const stored = localStorage.getItem('hessa.totp');
   if(stored){ const o=JSON.parse(stored); await finishMfa(o.secret,o.id); return; }
   st.textContent = 'جاري تجهيز مفتاح جديد…';
-  const list = await authReq('GET','factors',null,S.access_token);
-  const facs = Array.isArray(list.data) ? list.data : ((list.data && (list.data.all || list.data.factors)) || []);
+  const facs = await listFactors(S.access_token);
   for(const f of facs){ if(f.factor_type==='totp') await authReq('DELETE','factors/'+f.id,null,S.access_token); }
   let en = await authReq('POST','factors',{factor_type:'totp',friendly_name:'Hessa admin'},S.access_token);
   if(!en.ok && en.data && en.data.error_code==='mfa_factor_name_conflict'){
@@ -541,6 +540,12 @@ async function runMfa(){
   });
 }
 
+async function listFactors(token){
+  const r = await fetch(C.url+'/auth/v1/user',{headers:Object.assign({},H,{Authorization:'Bearer '+token})});
+  const j = await r.json().catch(()=>({}));
+  return Array.isArray(j.factors) ? j.factors : [];
+}
+
 async function mfaWithCode(){
   const st = el('mfaState');
   const box = el('mfaSecret');
@@ -552,8 +557,7 @@ async function mfaWithCode(){
     const code = (el('mfaCode').value||'').replace(/[^0-9]/g,'');
     if(code.length!==6){ st.textContent='الكود لازم ٦ أرقام.'; return; }
     st.textContent = 'جاري التحقق…';
-    const list = await authReq('GET','factors',null,S.access_token);
-    const facs = Array.isArray(list.data) ? list.data : [];
+    const facs = await listFactors(S.access_token);
     const f = facs.find(x=>x.factor_type==='totp' && x.status==='verified');
     if(!f){ st.textContent='مفيش مفتاح مفعّل على الحساب. اضغط «فعّل المصادقة الثنائية» لتجهيز واحد.'; return; }
     const ch = await authPost('factors/'+f.id+'/challenge',{},S.access_token);
