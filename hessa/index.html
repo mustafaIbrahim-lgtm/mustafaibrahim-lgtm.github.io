@@ -496,6 +496,7 @@ async function adminView(p){
     <div class="entry" style="border:0"><div><b>مستوى التحقق: ${aal()}</b><small>${esc(S.user.email)}</small></div><span class="tag ${verified?'ok':'warn'}">${verified?'موثّق بعاملين':'عامل واحد'}</span></div>
     <div class="rule">${verified?'الحالة: الجلسة موثّقة بكود TOTP، واللوحة شغالة.':'لازم تفعيل المصادقة الثنائية (TOTP) قبل أي إجراء إداري. المحاولة قبلها: <b>مرفوضة</b> — '+esc(preMsg)}</div>
     ${verified?'':'<button class="btn primary" id="mfaBtn">فعّل المصادقة الثنائية (TOTP)</button>'}
+    <div id="mfaSecret" hidden></div>
     <p id="mfaState" class="muted"></p>
   </div>
   <div id="adminbody"></div>`;
@@ -505,6 +506,7 @@ async function adminView(p){
 
 function b32(s){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';let bits=0,val=0;const out=[];for(const ch of s.replace(/=+$/,'').toUpperCase()){const i=A.indexOf(ch);if(i<0)continue;val=(val<<5)|i;bits+=5;if(bits>=8){out.push((val>>>(bits-8))&0xff);bits-=8;}}return new Uint8Array(out);}
 async function totp(secret){const key=await crypto.subtle.importKey('raw',b32(secret),{name:'HMAC',hash:'SHA-1'},false,['sign']);const ctr=Math.floor(Date.now()/1000/30);const buf=new ArrayBuffer(8);new DataView(buf).setUint32(4,ctr);const sig=new Uint8Array(await crypto.subtle.sign('HMAC',key,buf));const o=sig[sig.length-1]&15;const code=(((sig[o]&127)<<24)|(sig[o+1]<<16)|(sig[o+2]<<8)|sig[o+3])%1000000;return String(code).padStart(6,'0');}
+async function authReq(method,path,body,token){const r=await fetch(C.url+'/auth/v1/'+path,{method,headers:Object.assign({'Content-Type':'application/json'},H,token?{Authorization:'Bearer '+token}:{}),body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,data:j};}
 async function authPost(path,body,token){const r=await fetch(C.url+'/auth/v1/'+path,{method:'POST',headers:Object.assign({},H,token?{Authorization:'Bearer '+token}:{}),body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,data:j};}
 
 async function runMfa(){
@@ -513,10 +515,22 @@ async function runMfa(){
   let secret, factorId;
   if(stored){ const o=JSON.parse(stored); secret=o.secret; factorId=o.id; }
   else {
-    const en = await authPost('factors',{factor_type:'totp',friendly_name:'Hessa admin'},S.access_token);
+    const list = await authReq('GET','factors',null,S.access_token);
+    const facs = (list.data && (list.data.all || list.data.factors)) || [];
+    for(const f of facs){ if(f.factor_type==='totp') await authReq('DELETE','factors/'+f.id,null,S.access_token); }
+    const en = await authReq('POST','factors',{factor_type:'totp',friendly_name:'Hessa admin'},S.access_token);
     if(!en.ok || !en.data.totp){ st.textContent = 'فشل تسجيل العامل: '+JSON.stringify(en.data).slice(0,120); return; }
     secret = en.data.totp.secret; factorId = en.data.id;
     localStorage.setItem('hessa.totp', JSON.stringify({id:factorId, secret}));
+    const uri = 'otpauth://totp/Hessa:'+encodeURIComponent(S.user.email)+'?secret='+secret+'&issuer=Hessa';
+    const box = el('mfaSecret');
+    if(box){
+      box.hidden = false;
+      box.innerHTML = `<div class="rule">احفظ المفتاح ده في تطبيق المصادقة (Google Authenticator أو أي تطبيق TOTP) مرة واحدة. من غيره مش هتقدر تدخل لوحة الإدارة، ومفيش طريقة ترجّعه.</div>
+        <div class="entry"><div><b dir="ltr" style="letter-spacing:2px;word-break:break-all">${esc(secret)}</b><small>مفتاح TOTP — انسخه أو امسح الكود اللي تحت</small></div><button class="btn sm" data-copy="${esc(secret)}">انسخ المفتاح</button></div>
+        <p class="muted" dir="ltr" style="word-break:break-all">${esc(uri)}</p>`;
+      wireCopy(box);
+    }
   }
   const ch = await authPost('factors/'+factorId+'/challenge',{},S.access_token);
   if(!ch.ok){ st.textContent='فشل التحدي: '+JSON.stringify(ch.data).slice(0,120); return; }
@@ -693,3 +707,4 @@ el('out').addEventListener('click', async ()=>{ await auth('logout',{}).catch(()
 
 (async()=>{ if(S){ await render(); } })();
 </script></body></html>
+
