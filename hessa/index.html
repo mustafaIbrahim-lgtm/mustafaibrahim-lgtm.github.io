@@ -495,12 +495,13 @@ async function adminView(p){
   <div class="card"><h3>جلسة الإدارة</h3>
     <div class="entry" style="border:0"><div><b>مستوى التحقق: ${aal()}</b><small>${esc(S.user.email)}</small></div><span class="tag ${verified?'ok':'warn'}">${verified?'موثّق بعاملين':'عامل واحد'}</span></div>
     <div class="rule">${verified?'الحالة: الجلسة موثّقة بكود TOTP، واللوحة شغالة.':'لازم تفعيل المصادقة الثنائية (TOTP) قبل أي إجراء إداري. المحاولة قبلها: <b>مرفوضة</b> — '+esc(preMsg)}</div>
-    ${verified?'':'<button class="btn primary" id="mfaBtn">فعّل المصادقة الثنائية (TOTP)</button>'}
+    ${verified?'':'<button class="btn primary" id="mfaBtn">فعّل المصادقة الثنائية (TOTP)</button><button class="btn" id="mfaCodeBtn2" style="margin-top:8px">عندي مفتاح بالفعل — اكتب الكود</button>'}
     <div id="mfaSecret" hidden></div>
     <p id="mfaState" class="muted"></p>
   </div>
   <div id="adminbody"></div>`;
   if(el('mfaBtn')) el('mfaBtn').addEventListener('click', ()=>runMfa());
+  if(el('mfaCodeBtn2')) el('mfaCodeBtn2').addEventListener('click', ()=>mfaWithCode());
   if(verified) await adminBody();
 }
 
@@ -537,6 +538,30 @@ async function runMfa(){
     el('mfaDone').disabled = true;
     st.textContent = 'جاري التحقق…';
     await finishMfa(secret, factorId);
+  });
+}
+
+async function mfaWithCode(){
+  const st = el('mfaState');
+  const box = el('mfaSecret');
+  box.hidden = false;
+  box.innerHTML = `<div class="rule">اكتب الكود المكوّن من ٦ أرقام من تطبيق المصادقة.</div>
+    <label>الكود<input id="mfaCode" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="one-time-code"></label>
+    <button class="btn primary" id="mfaCodeBtn">تحقق</button>`;
+  el('mfaCodeBtn').addEventListener('click', async ()=>{
+    const code = (el('mfaCode').value||'').replace(/[^0-9]/g,'');
+    if(code.length!==6){ st.textContent='الكود لازم ٦ أرقام.'; return; }
+    st.textContent = 'جاري التحقق…';
+    const list = await authReq('GET','factors',null,S.access_token);
+    const facs = Array.isArray(list.data) ? list.data : [];
+    const f = facs.find(x=>x.factor_type==='totp' && x.status==='verified');
+    if(!f){ st.textContent='مفيش مفتاح مفعّل على الحساب. اضغط «فعّل المصادقة الثنائية» لتجهيز واحد.'; return; }
+    const ch = await authPost('factors/'+f.id+'/challenge',{},S.access_token);
+    if(!ch.ok){ st.textContent='فشل التحدي: '+JSON.stringify(ch.data).slice(0,120); return; }
+    const ve = await authPost('factors/'+f.id+'/verify',{challenge_id:ch.data.id,code},S.access_token);
+    if(!ve.ok || !ve.data.access_token){ st.textContent='الكود مرفوض. جرّب الكود الحالي من التطبيق.'; return; }
+    setSession(ve.data);
+    await render();
   });
 }
 
@@ -717,5 +742,6 @@ el('out').addEventListener('click', async ()=>{ await auth('logout',{}).catch(()
 
 (async()=>{ if(S){ await render(); } })();
 </script></body></html>
+
 
 
