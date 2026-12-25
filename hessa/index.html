@@ -512,29 +512,36 @@ async function authPost(path,body,token){const r=await fetch(C.url+'/auth/v1/'+p
 async function runMfa(){
   const st = el('mfaState'); st.textContent = 'جاري التحقق بعامل TOTP…';
   const stored = localStorage.getItem('hessa.totp');
-  let secret, factorId;
-  if(stored){ const o=JSON.parse(stored); secret=o.secret; factorId=o.id; }
-  else {
-    const list = await authReq('GET','factors',null,S.access_token);
-    const facs = Array.isArray(list.data) ? list.data : ((list.data && (list.data.all || list.data.factors)) || []);
-    for(const f of facs){ if(f.factor_type==='totp') await authReq('DELETE','factors/'+f.id,null,S.access_token); }
-    let en = await authReq('POST','factors',{factor_type:'totp',friendly_name:'Hessa admin'},S.access_token);
-    if(!en.ok && en.data && en.data.error_code==='mfa_factor_name_conflict'){
-      en = await authReq('POST','factors',{factor_type:'totp',friendly_name:'Hessa admin '+Date.now()},S.access_token);
-    }
-    if(!en.ok || !en.data.totp){ st.textContent = 'فشل تسجيل العامل: '+JSON.stringify(en.data).slice(0,120); return; }
-    secret = en.data.totp.secret; factorId = en.data.id;
-    localStorage.setItem('hessa.totp', JSON.stringify({id:factorId, secret}));
-    const uri = 'otpauth://totp/Hessa:'+encodeURIComponent(S.user.email)+'?secret='+secret+'&issuer=Hessa';
-    const box = el('mfaSecret');
-    if(box){
-      box.hidden = false;
-      box.innerHTML = `<div class="rule">احفظ المفتاح ده في تطبيق المصادقة (Google Authenticator أو أي تطبيق TOTP) مرة واحدة. من غيره مش هتقدر تدخل لوحة الإدارة، ومفيش طريقة ترجّعه.</div>
-        <div class="entry"><div><b dir="ltr" style="letter-spacing:2px;word-break:break-all">${esc(secret)}</b><small>مفتاح TOTP — انسخه أو امسح الكود اللي تحت</small></div><button class="btn sm" data-copy="${esc(secret)}">انسخ المفتاح</button></div>
-        <p class="muted" dir="ltr" style="word-break:break-all">${esc(uri)}</p>`;
-      wireCopy(box);
-    }
+  if(stored){ const o=JSON.parse(stored); await finishMfa(o.secret,o.id); return; }
+  st.textContent = 'جاري تجهيز مفتاح جديد…';
+  const list = await authReq('GET','factors',null,S.access_token);
+  const facs = Array.isArray(list.data) ? list.data : ((list.data && (list.data.all || list.data.factors)) || []);
+  for(const f of facs){ if(f.factor_type==='totp') await authReq('DELETE','factors/'+f.id,null,S.access_token); }
+  let en = await authReq('POST','factors',{factor_type:'totp',friendly_name:'Hessa admin'},S.access_token);
+  if(!en.ok && en.data && en.data.error_code==='mfa_factor_name_conflict'){
+    en = await authReq('POST','factors',{factor_type:'totp',friendly_name:'Hessa admin '+Date.now()},S.access_token);
   }
+  if(!en.ok || !en.data.totp){ st.textContent = 'فشل تسجيل العامل: '+JSON.stringify(en.data).slice(0,120); return; }
+  const secret = en.data.totp.secret, factorId = en.data.id;
+  localStorage.setItem('hessa.totp', JSON.stringify({id:factorId, secret}));
+  const uri = 'otpauth://totp/Hessa:'+encodeURIComponent(S.user.email)+'?secret='+secret+'&issuer=Hessa';
+  const box = el('mfaSecret');
+  box.hidden = false;
+  box.innerHTML = `<div class="rule">احفظ المفتاح ده في تطبيق المصادقة قبل ما تكمّل. من غيره مش هتقدر تدخل لوحة الإدارة، ومفيش طريقة ترجّعه.</div>
+    <div class="entry"><div><b dir="ltr" style="letter-spacing:2px;word-break:break-all">${esc(secret)}</b><small>مفتاح TOTP — انسخه أو امسح الكود اللي تحت</small></div><button class="btn sm" data-copy="${esc(secret)}">انسخ المفتاح</button></div>
+    <p class="muted" dir="ltr" style="word-break:break-all">${esc(uri)}</p>
+    <button class="btn primary" id="mfaDone">حفظت المفتاح — كمّل التحقق</button>`;
+  wireCopy(box);
+  st.textContent = '';
+  el('mfaDone').addEventListener('click', async ()=>{
+    el('mfaDone').disabled = true;
+    st.textContent = 'جاري التحقق…';
+    await finishMfa(secret, factorId);
+  });
+}
+
+async function finishMfa(secret, factorId){
+  const st = el('mfaState');
   const ch = await authPost('factors/'+factorId+'/challenge',{},S.access_token);
   if(!ch.ok){ st.textContent='فشل التحدي: '+JSON.stringify(ch.data).slice(0,120); return; }
   const code = await totp(secret);
@@ -710,4 +717,5 @@ el('out').addEventListener('click', async ()=>{ await auth('logout',{}).catch(()
 
 (async()=>{ if(S){ await render(); } })();
 </script></body></html>
+
 
