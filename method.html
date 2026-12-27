@@ -221,7 +221,7 @@
     var params=new URLSearchParams(location.search);
     var tagged=(params.get('utm_source')||'').toLowerCase().replace(/^www\./,'');
     var allowed={google:'utm-google',facebook:'utm-facebook',meta:'utm-facebook',instagram:'utm-instagram',tiktok:'utm-tiktok',whatsapp:'utm-whatsapp',youtube:'utm-youtube'};
-    if(allowed[tagged])return allowed[tagged];
+    if(Object.prototype.hasOwnProperty.call(allowed,tagged))return allowed[tagged];
     try{
       if(!document.referrer)return 'no-referrer';
       var host=new URL(document.referrer).hostname.toLowerCase().replace(/^www\./,'');
