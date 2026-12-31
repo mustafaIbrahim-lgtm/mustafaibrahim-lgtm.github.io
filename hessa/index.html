@@ -224,6 +224,24 @@ function wirePasswordCard(){
   });
 }
 
+function reminderBanner(classes, who){
+  const now = Date.now();
+  const up = (classes||[]).filter(c=>!c.completed_at && c.starts_at && new Date(c.starts_at).getTime() > now - 30*60000);
+  up.sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at));
+  const c = up[0];
+  if(!c) return '';
+  const t = new Date(c.starts_at).getTime();
+  const diffH = (t-now)/3600000;
+  if(diffH > 24) return '';
+  const tm = new Intl.DateTimeFormat('ar-EG',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit'}).format(new Date(c.starts_at));
+  const cairoDay = d => new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+  const today = cairoDay(new Date()), tgt = cairoDay(new Date(c.starts_at));
+  let when = tgt===today ? 'النهاردة' : 'بكرة';
+  if(diffH < 1.5) when = 'بعد قليل';
+  const label = who==='student' ? 'حصتك' : 'عندك حصة';
+  return `<div class="card" style="background:#fff4e5;border-color:#f0c48a"><h3>${label} ${when} — الساعة ${tm}</h3><p class="muted">${esc(c.title)}</p></div>`;
+}
+
 async function teacherView(p){
   const acct = await rest('hessa_teacher_accounts?select=completed_count,locked_at&teacher_id=eq.'+p.id);
   const cls = await rest('hessa_classes?select=id,title,starts_at,completed_at,price_cents&teacher_id=eq.'+p.id+'&order=starts_at.desc');
@@ -258,6 +276,7 @@ async function teacherView(p){
   const nextLvl = levels.find(L=>L.min>pts) || null;
   const pct = nextLvl ? Math.min(100, Math.round(((pts-lvl.min)/(nextLvl.min-lvl.min))*100)) : 100;
   el('view').innerHTML = `
+  ${reminderBanner(classes,'teacher')}
   <div class="grid">
     <div class="card stat"><strong>${completed}</strong><span>حصة مكتملة</span></div>
     <div class="card stat"><strong>${charges.length}</strong><span>حصة عليها رسوم</span></div>
@@ -473,6 +492,7 @@ async function studentView(p){
   const statusTag = st => st==='confirmed' ? '<span class="tag ok">متأكد</span>' : st==='rejected' ? '<span class="tag bad">مرفوض</span>' : '<span class="tag warn">بانتظار التأكيد</span>';
   const titleOf = cid => { const c = (open.data||[]).find(x=>x.id===cid); return c ? c.title : 'حصة'; };
   el('view').innerHTML = `
+  ${reminderBanner(classes,'student')}
   <div class="card"><h3>حصص متاحة للحجز (${avail.length})</h3>
     <p class="muted">اختار حصة، حوّل المبلغ على محفظة المنصة، ودخل رقم المحوّل ورقم العملية. الحصة بتتأكد بعد ما الإدارة تراجع الدفع.</p>
     ${avail.map(c=>`<div class="entry"><div><b>${esc(c.title)}</b><small>${esc(c.teacher_name||'')}${c.subject?' • '+esc(c.subject):''} • ${date(c.starts_at)}</small></div><div style="display:grid;gap:6px"><span class="tag ok">${money(c.price_cents)}</span><button class="btn sm" data-pay="${c.id}" data-amt="${c.price_cents}">ادفع واحجز</button></div></div>`).join('')||'<p class="muted">مفيش حصص متاحة للحجز دلوقتي.</p>'}
@@ -795,6 +815,7 @@ el('out').addEventListener('click', async ()=>{ await auth('logout',{}).catch(()
 
 (async()=>{ if(S){ await render(); } })();
 </script></body></html>
+
 
 
 
