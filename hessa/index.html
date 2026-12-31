@@ -102,8 +102,8 @@ function cairoParts(s){
   return {date:p.day+'/'+p.month+'/'+p.year, time:p.hour+':'+p.minute};
 }
 const money = c => '<span dir="ltr">'+arDig((c/100).toLocaleString('en-US',{maximumFractionDigits:0}))+'</span> ج.م';
-const date = s => { const t=cairoParts(s); return '<span dir="ltr">'+arDig(t.date+' '+t.time)+'</span>'; };
-const day = s => { const t=cairoParts(s); return '<span dir="ltr">'+arDig(t.date)+'</span>'; };
+const date = s => new Date(s).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'});
+const day = s => new Date(s).toLocaleDateString('ar-EG',{timeZone:'Africa/Cairo',day:'numeric',month:'long',year:'numeric'});
 const cairoDay = () => new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
 const ROLES = {teacher:'مدرس',student:'طالب',admin:'إدارة',applicant:'متقدم'};
 
