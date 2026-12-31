@@ -45,6 +45,7 @@ input[diri]{direction:ltr;text-align:left}textarea{min-height:96px}
       <p>٣) الطالب بيحجز ويدفع على محفظة المنصة، والإدارة بتأكد الدفع، والمدرس بيستلم مستحقاته بعد خصم عمولة ١٥٪ في فترة الإطلاق.</p>
       <a class="btn" href="./terms.html">إزاي تدفع والشروط</a>
       <a class="btn" href="./teachers.html" style="margin-top:8px">شوف المدرسين</a>
+      <div id="tlist" hidden></div>
     </div>
     <form class="card" id="form">
       <h3>تسجيل الدخول</h3>
@@ -114,6 +115,17 @@ function cairoParts(s){
       const n = document.getElementById('tnote');
       if(n && TNAME){ n.hidden = false; n.innerHTML = 'هتسجل دخول وتحجز مع <b>'+esc(TNAME)+'</b>'+(j[0].subject?' — '+esc(j[0].subject):'')+'.'; }
     }
+  }catch(e){}
+})();
+
+(async ()=>{
+  try{
+    const r = await fetch(C.url+'/rest/v1/hessa_public_teachers?select=id,display_name,subject,grades&order=display_name',{headers:H});
+    const j = await r.json();
+    const box = document.getElementById('tlist');
+    if(!box || !Array.isArray(j) || !j.length) return;
+    box.hidden = false;
+    box.innerHTML = '<div class="rule">مدرسون على حصة</div>' + j.slice(0,8).map(t=>'<a class="entry" style="text-decoration:none;color:inherit" href="./teacher.html?t='+encodeURIComponent(t.id)+'"><div><b>'+esc(t.display_name)+'</b><small>'+esc(t.subject||'')+(t.grades?' • '+esc(t.grades):'')+'</small></div><span class="tag">الصفحة</span></a>').join('');
   }catch(e){}
 })();
 
