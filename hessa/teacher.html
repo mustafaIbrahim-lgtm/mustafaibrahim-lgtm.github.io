@@ -46,7 +46,8 @@ function meta(title, desc){
   if(o) o.content = title;
 }
 
-function structured(t, desc){
+function structured(t, desc, cls){
+  cls = cls || [];
   const prev = document.getElementById('ld-person'); if(prev) prev.remove();
   const s = document.createElement('script');
   s.type = 'application/ld+json'; s.id = 'ld-person';
@@ -58,7 +59,16 @@ function structured(t, desc){
     description: t.bio || desc || '',
     url: location.origin + location.pathname + '?t=' + id,
     knowsAbout: [t.subject, t.grades].filter(Boolean),
-    worksFor: { '@type': 'EducationalOrganization', name: 'حصة', url: location.origin + '/hessa/' }
+    worksFor: { '@type': 'EducationalOrganization', name: 'حصة', url: location.origin + '/hessa/' },
+    makesOffer: cls.map(c=>({
+      '@type': 'Offer',
+      name: c.title,
+      price: Math.round((c.price_cents||0)/100),
+      priceCurrency: 'EGP',
+      availability: 'https://schema.org/InStock',
+      validFrom: c.starts_at,
+      url: location.origin + location.pathname + '?t=' + id
+    }))
   });
   document.head.appendChild(s);
   let c = document.querySelector('link[rel=canonical]');
@@ -79,6 +89,9 @@ function notFound(msg){
 
 function el(id){ return document.getElementById(id); }
 
+const arDate = s => new Date(s).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'});
+const money = c => '<span dir="ltr">'+String(Math.round((c||0)/100)).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d])+'</span> ج.م';
+
 (async ()=>{
   if(!/^[0-9a-f-]{36}$/i.test(id)){ notFound('مفيش مدرس محدد في الرابط.'); return; }
   try{
@@ -86,10 +99,16 @@ function el(id){ return document.getElementById(id); }
     const rows = await r.json();
     if(!r.ok || !Array.isArray(rows) || !rows.length){ notFound('مفيش مدرس بالرقم ده.'); return; }
     const t = rows[0];
+    let cls = [];
+    try{
+      const rc = await fetch(CFG.url+'/rest/v1/hessa_open_classes?select=id,title,starts_at,price_cents&teacher_id=eq.'+id+'&order=starts_at&limit=8',{headers:H});
+      const jc = await rc.json();
+      if(rc.ok && Array.isArray(jc)) cls = jc;
+    }catch(e){}
     const title = t.display_name+' — '+(t.subject||'مدرس')+' على حصة';
     const desc = (t.subject||'')+' — '+(t.grades||'')+'. '+(t.bio||'').slice(0,120);
     meta(title, desc);
-    structured(t, desc);
+    structured(t, desc, cls);
     el('body').innerHTML = `
       <div class="hero">
         <h1>${esc(t.display_name)}</h1>
@@ -98,12 +117,17 @@ function el(id){ return document.getElementById(id); }
       </div>
       ${t.bio?`<div class="card"><h2>نبذة</h2><p>${esc(t.bio)}</p></div>`:''}
       ${t.certificate?`<div class="card"><h2>الشهادة والخبرة</h2><p>${esc(t.certificate)}</p></div>`:''}
+      <div class="card"><h2>الحصص القادمة (${cls.length})</h2>
+        ${cls.length?cls.map(c=>`<div style="border-top:1px solid #eee9fb;padding:9px 0"><b>${esc(c.title)}</b><p style="margin:2px 0">${arDate(c.starts_at)}</p><p style="margin:0"><b>${money(c.price_cents)}</b></p></div>`).join(''):'<p class="muted">مفيش حصص معلنة دلوقتي — ابعت للمدرس وهيعلمك بمواعيده.</p>'}
+      </div>
       <div class="card"><h2>تحب تحجز مع ${esc(t.display_name)}؟</h2>
-        <p>الحجز والتواصل بيتم من خلال إدارة المنصة.</p>
-        <a class="btn" href="./">دخول منصة حصة</a>
+        <p>سجّل دخولك كطالب، واختار الحصة اللي تناسبك، وادفع على محفظة المنصة.</p>
+        <a class="btn" href="./?t=${encodeURIComponent(id)}">احجز مع ${esc(t.display_name)}</a>
+        <a class="btn" href="./teachers.html" style="background:#efeafc;color:#432590;margin-top:8px">شوف كل المدرسين</a>
       </div>`;
   }catch(e){
     notFound('حصلت مشكلة في تحميل الصفحة.');
   }
 })();
 </script></body></html>
+

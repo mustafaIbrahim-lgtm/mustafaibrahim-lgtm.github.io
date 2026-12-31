@@ -48,6 +48,7 @@ input[diri]{direction:ltr;text-align:left}textarea{min-height:96px}
     </div>
     <form class="card" id="form">
       <h3>تسجيل الدخول</h3>
+      <p id="tnote" class="rule" hidden></p>
       <label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" required placeholder="name@example.com" dir="ltr"></label>
       <label>كلمة السر<input id="pw" type="password" autocomplete="current-password" required></label>
       <button class="btn primary" type="submit" id="gobtn">دخول</button>
@@ -88,6 +89,8 @@ window.HESSA_CONFIG = {
 </script>
 <script>
 const C = window.HESSA_CONFIG;
+const TID = (new URLSearchParams(location.search).get('t')||'').trim();
+let TNAME = '';
 const H = {'apikey':C.key,'content-type':'application/json'};
 let S = JSON.parse(localStorage.getItem('hessa.s')||'null');
 const el = id => document.getElementById(id);
@@ -101,6 +104,19 @@ function cairoParts(s){
   const p = {}; f.formatToParts(new Date(s)).forEach(x=>{ p[x.type]=x.value; });
   return {date:p.day+'/'+p.month+'/'+p.year, time:p.hour+':'+p.minute};
 }
+(async ()=>{
+  if(!/^[0-9a-f-]{36}$/i.test(TID)) return;
+  try{
+    const r = await fetch(C.url+'/rest/v1/hessa_public_teachers?select=display_name,subject&id=eq.'+TID,{headers:H});
+    const j = await r.json();
+    if(Array.isArray(j) && j[0]){
+      TNAME = j[0].display_name || '';
+      const n = document.getElementById('tnote');
+      if(n && TNAME){ n.hidden = false; n.innerHTML = 'هتسجل دخول وتحجز مع <b>'+esc(TNAME)+'</b>'+(j[0].subject?' — '+esc(j[0].subject):'')+'.'; }
+    }
+  }catch(e){}
+})();
+
 const money = c => '<span dir="ltr">'+arDig((c/100).toLocaleString('en-US',{maximumFractionDigits:0}))+'</span> ج.م';
 const date = s => new Date(s).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'});
 const day = s => new Date(s).toLocaleDateString('ar-EG',{timeZone:'Africa/Cairo',day:'numeric',month:'long',year:'numeric'});
@@ -604,7 +620,7 @@ async function studentView(p){
   const ids = (enr.data||[]).map(e=>e.class_id);
   const cls = ids.length? await rest('hessa_classes?select=id,title,starts_at,completed_at&id=in.('+ids.join(',')+')&order=starts_at.desc') : {data:[]};
   const res = ids.length? await rest('hessa_resources?select=class_id,title,kind,published_at&class_id=in.('+ids.join(',')+')&review_state=eq.published&order=published_at.desc') : {data:[]};
-  const open = await rest('hessa_open_classes?select=id,title,starts_at,price_cents,teacher_name,subject&order=starts_at');
+  const open = await rest('hessa_open_classes?select=id,title,starts_at,price_cents,teacher_name,subject,teacher_id&order=starts_at');
   const pay = await rest('hessa_student_payments?select=id,class_id,amount_cents,status,created_at,note,proof_path&order=created_at.desc');
   const rwMine = await rest('hessa_rewards?select=id,teacher_id,title,cost_points&active=eq.true&order=cost_points');
   const rwList = Array.isArray(rwMine.data)?rwMine.data:[];
@@ -621,11 +637,14 @@ async function studentView(p){
   const ptsBal = Math.max(0, ptsEarn - ptsSpent);
   const enrolled = new Set(ids);
   const booked = new Set(mine.filter(x=>x.status!=='rejected').map(x=>x.class_id));
-  const avail = (open.data||[]).filter(c=>!booked.has(c.id) && !enrolled.has(c.id));
+  const availAll = (open.data||[]).filter(c=>!booked.has(c.id) && !enrolled.has(c.id));
+  const avail = TID ? availAll.filter(c=>c.teacher_id===TID) : availAll;
+  const tidName = TID ? ((availAll.find(c=>c.teacher_id===TID)||{}).teacher_name || TNAME) : '';
   const statusTag = st => st==='confirmed' ? '<span class="tag ok">متأكد</span>' : st==='rejected' ? '<span class="tag bad">مرفوض</span>' : '<span class="tag warn">بانتظار التأكيد</span>';
   const titleOf = cid => { const c = (cls.data||[]).find(x=>x.id===cid) || (open.data||[]).find(x=>x.id===cid); return c ? c.title : 'حصة'; };
   el('view').innerHTML = `
   ${reminderBanner(classes,'student')}
+  ${TID?`<div class="card"><h3>بتحجز مع ${esc(tidName||'مدرس')}</h3><p class="muted">بنتعرض لك حصص المدرس ده بس. عايز تشوف كل المدرسين؟ <a href="./teachers.html">اضغط هنا</a>.</p></div>`:''}
   <div class="card"><h3>حصص متاحة للحجز (${avail.length})</h3>
     <p class="muted">اختار حصة، حوّل المبلغ على محفظة المنصة، ودخل رقم المحوّل ورقم العملية. الحصة بتتأكد بعد ما الإدارة تراجع الدفع.</p>
     ${avail.map(c=>`<div class="entry"><div><b>${esc(c.title)}</b><small>${esc(c.teacher_name||'')}${c.subject?' • '+esc(c.subject):''} • ${date(c.starts_at)}</small></div><div style="display:grid;gap:6px"><span class="tag ok">${money(c.price_cents)}</span><button class="btn sm" data-pay="${c.id}" data-amt="${c.price_cents}">ادفع واحجز</button></div></div>`).join('')||'<p class="muted">مفيش حصص متاحة للحجز دلوقتي.</p>'}
@@ -991,6 +1010,7 @@ el('out').addEventListener('click', async ()=>{ await auth('logout',{}).catch(()
 
 (async()=>{ if(S){ await render(); } })();
 </script></body></html>
+
 
 
 
