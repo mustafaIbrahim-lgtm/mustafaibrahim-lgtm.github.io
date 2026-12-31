@@ -301,7 +301,7 @@ function pointsFrom(attRows, grRows){
 async function teacherView(p){
   const acct = await rest('hessa_teacher_accounts?select=completed_count,locked_at&teacher_id=eq.'+p.id);
   const cls = await rest('hessa_classes?select=id,title,starts_at,completed_at,price_cents&teacher_id=eq.'+p.id+'&order=starts_at.desc');
-  const classes = cls.data||[];
+  const classes = Array.isArray(cls.data)?cls.data:[];
   const ids = classes.map(c=>c.id);
   const enr = ids.length? await rest('hessa_enrollments?select=class_id,student_id&class_id=in.('+ids.join(',')+')') : {data:[]};
   const res = ids.length? await rest('hessa_resources?select=class_id,title,kind,review_state&class_id=in.('+ids.join(',')+')') : {data:[]};
@@ -317,7 +317,7 @@ async function teacherView(p){
   const rdRows = Array.isArray(rd.data)?rd.data:[];
   const st = await rest('hessa_my_students?select=student_id,display_name&order=display_name');
   const minePay = await rest('hessa_student_payments?select=id,class_id,student_id,amount_cents,fee_cents,net_cents,status,payout_at,created_at&teacher_id=eq.'+p.id+'&status=eq.confirmed&order=created_at.desc');
-  const payRows = minePay.data||[];
+  const payRows = Array.isArray(minePay.data)?minePay.data:[];
   const owed = payRows.filter(x=>!x.payout_at).reduce((a,x)=>a+(x.net_cents||0),0);
   const paidOut = payRows.filter(x=>x.payout_at).reduce((a,x)=>a+(x.net_cents||0),0);
   let wallet = '';
@@ -325,8 +325,8 @@ async function teacherView(p){
   let mine = {subject:'',grades:'',certificate:'',bio:''};
   try{ const pr = await rest('hessa_teacher_requests?select=subject,grades,certificate,bio&teacher_id=eq.'+p.id);
     if(pr.ok && pr.data && pr.data[0]) mine = pr.data[0]; }catch(e){}
-  const students = st.data||[];
-  const charges = chg.data||[];
+  const students = Array.isArray(st.data)?st.data:[];
+  const charges = Array.isArray(chg.data)?chg.data:[];
   const due = charges.reduce((a,c)=>a+c.fee_cents,0);
   const completed = (acct.data&&acct.data[0])?acct.data[0].completed_count:0;
   const rateRow = (rate.data&&rate.data[0])||null;
@@ -655,7 +655,7 @@ async function studentView(p){
   const myGr = {}; (Array.isArray(grMine.data)?grMine.data:[]).forEach(g=>{ myGr[g.class_id]=g; });
   const attMine = await rest('hessa_attendance?select=class_id,status&student_id=eq.'+p.id);
   const myAtt = {}; (Array.isArray(attMine.data)?attMine.data:[]).forEach(a=>{ myAtt[a.class_id]=a.status; });
-  const classes = cls.data||[];
+  const classes = Array.isArray(cls.data)?cls.data:[];
   const mine = pay.data||[];
   const ptsEarn = pointsFrom(Array.isArray(attMine.data)?attMine.data:[], Array.isArray(grMine.data)?grMine.data:[]);
   const ptsSpent = rdList.filter(r=>r.status!=='rejected').reduce((a,r)=>a+Number(r.points||0),0);
