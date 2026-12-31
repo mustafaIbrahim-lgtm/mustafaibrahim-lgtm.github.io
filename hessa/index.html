@@ -404,15 +404,6 @@ async function teacherView(p){
     ${charges.map(c=>`<div class="entry"><div><b>حصة ${c.ordinal}</b><small>${date(c.completed_at)} • ${(c.rate_bps/100)}%</small></div><div style="text-align:left"><b>${money(c.fee_cents)}</b><br><small>من ${money(c.gross_cents)} • صافي ${money(c.net_cents)}</small></div></div>`).join('')||'<p class="muted">مفيش رسوم مسجّلة.</p>'}
   </div>
   ${passwordCard()}`;
-  for(const b of el('view').querySelectorAll('[data-redeem]')) b.addEventListener('click', async ()=>{
-    const rwId = b.dataset.redeem;
-    const reward = rwList.find(x=>x.id===rwId); if(!reward) return;
-    const m = el('rwmsg2');
-    if(ptsBal < Number(reward.cost_points)){ m.textContent = 'رصيدك مش كفاية.'; return; }
-    b.disabled = true; m.textContent = 'جاري الإرسال…';
-    const r = await rest('hessa_redemptions',{method:'POST',body:JSON.stringify({reward_id:rwId,student_id:p.id,teacher_id:reward.teacher_id,points:Number(reward.cost_points)})});
-    if(r.ok){ await render(); } else { b.disabled = false; m.textContent = 'مرفوض: '+((r.data&&(r.data.message||r.data.hint))||r.status); }
-  });
   wirePasswordCard();
   el('aigo').addEventListener('click', async ()=>{
     const t = el('aitopic').value.trim(); const g = el('aigrade').value.trim();
@@ -663,6 +654,15 @@ async function studentView(p){
     ${(res.data||[]).map(r=>`<div class="entry"><div><b>${esc(r.title)}</b><small>${({note:'مذكرة',homework:'واجب',video:'فيديو'})[r.kind]||r.kind}</small></div><span class="tag">منشور</span></div>`).join('')||'<p class="muted">مفيش محتوى منشور.</p>'}
   </div>
   ${passwordCard()}`;
+  for(const b of el('view').querySelectorAll('[data-redeem]')) b.addEventListener('click', async ()=>{
+    const rwId = b.dataset.redeem;
+    const reward = rwList.find(x=>x.id===rwId); if(!reward) return;
+    const m = el('rwmsg2');
+    if(ptsBal < Number(reward.cost_points)){ m.textContent = 'رصيدك مش كفاية.'; return; }
+    b.disabled = true; m.textContent = 'جاري الإرسال…';
+    const r = await rest('hessa_redemptions',{method:'POST',body:JSON.stringify({reward_id:rwId,student_id:p.id,teacher_id:reward.teacher_id,points:Number(reward.cost_points)})});
+    if(r.ok){ await render(); } else { b.disabled = false; m.textContent = 'مرفوض: '+((r.data&&(r.data.message||r.data.hint))||r.status); }
+  });
   wirePasswordCard();
   for(const b of el('view').querySelectorAll('[data-pay]')) b.addEventListener('click', ()=>{
     const box = el('paybox');
