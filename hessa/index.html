@@ -93,9 +93,9 @@ let S = JSON.parse(localStorage.getItem('hessa.s')||'null');
 const el = id => document.getElementById(id);
 const PAY_WALLET = '01027929975';
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money = c => (c/100).toLocaleString('ar-EG',{maximumFractionDigits:0})+' ج.م';
-const date = s => new Date(s).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});
-const day = s => new Date(s).toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit',year:'numeric'});
+const money = c => '<bdi>'+(c/100).toLocaleString('ar-EG',{maximumFractionDigits:0})+' ج.م</bdi>';
+const date = s => '<bdi>'+new Date(s).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})+'</bdi>';
+const day = s => '<bdi>'+new Date(s).toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit',year:'numeric'})+'</bdi>';
 const cairoDay = () => new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
 const ROLES = {teacher:'مدرس',student:'طالب',admin:'إدارة',applicant:'متقدم'};
 
@@ -570,12 +570,12 @@ async function studentView(p){
       + '.r{max-width:520px;margin:auto;background:#fff;border:1px solid #ddd;border-radius:14px;padding:22px}'
       + 'h1{font-size:20px;margin:0 0 4px}.m{color:#666;font-size:13px}'
       + 'table{width:100%;border-collapse:collapse;margin-top:14px}td{padding:9px 4px;border-bottom:1px solid #eee;font-size:14px}'
-      + 'td:first-child{color:#666;width:42%}.ok{display:inline-block;margin-top:12px;background:#e8f7ee;color:#1a7f43;border-radius:8px;padding:6px 10px;font-size:13px}'
+      + 'td{unicode-bidi:plaintext}td:first-child{color:#666;width:42%}.ok{display:inline-block;margin-top:12px;background:#e8f7ee;color:#1a7f43;border-radius:8px;padding:6px 10px;font-size:13px}'
       + '.no{font-size:12px;color:#888;margin-top:14px}@media print{body{background:#fff}.r{border:0}}</style>'
       + '<div class="r"><h1>إيصال دفع</h1><div class="m">منصة حصة</div><table>'
       + '<tr><td>رقم الإيصال</td><td dir="ltr">'+num+'</td></tr>'
       + '<tr><td>التاريخ</td><td>'+date(p.created_at)+'</td></tr>'
-      + '<tr><td>الحصة</td><td>'+esc(titleOf(p.class_id))+'</td></tr>'
+      + '<tr><td>الحصة</td><td dir="auto">'+esc(titleOf(p.class_id))+'</td></tr>'
       + '<tr><td>المبلغ</td><td>'+money(p.amount_cents)+'</td></tr>'
       + '<tr><td>طريقة الدفع</td><td>فودافون كاش — محفظة المنصة</td></tr>'
       + '<tr><td>الطالب</td><td dir="ltr">'+esc(S.user.email)+'</td></tr>'
