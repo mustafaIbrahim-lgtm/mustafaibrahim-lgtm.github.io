@@ -234,7 +234,7 @@ async function teacherView(p){
   const chg = await rest('hessa_charges?select=class_id,ordinal,gross_cents,fee_cents,net_cents,rate_bps,completed_at&teacher_id=eq.'+p.id+'&order=ordinal');
   const rate = await rest('hessa_rate_history?select=rate_bps,effective_at&teacher_id=eq.'+p.id+'&order=effective_at.desc');
   const att = ids.length? await rest('hessa_attendance?select=class_id,student_id,status&class_id=in.('+ids.join(',')+')') : {data:[]};
-  const attMap = {}; (att.data||[]).forEach(a=>{ attMap[a.class_id+':'+a.student_id] = a.status; });
+  const attRows = Array.isArray(att.data)?att.data:[]; const attMap = {}; attRows.forEach(a=>{ attMap[a.class_id+':'+a.student_id] = a.status; });
   const st = await rest('hessa_my_students?select=student_id,display_name&order=display_name');
   const minePay = await rest('hessa_student_payments?select=id,class_id,student_id,amount_cents,fee_cents,net_cents,status,payout_at,created_at&teacher_id=eq.'+p.id+'&status=eq.confirmed&order=created_at.desc');
   const payRows = minePay.data||[];
@@ -464,7 +464,7 @@ async function studentView(p){
   const open = await rest('hessa_open_classes?select=id,title,starts_at,price_cents,teacher_name,subject&order=starts_at');
   const pay = await rest('hessa_student_payments?select=id,class_id,amount_cents,status,created_at,note,proof_path&order=created_at.desc');
   const attMine = await rest('hessa_attendance?select=class_id,status&student_id=eq.'+p.id);
-  const myAtt = {}; (attMine.data||[]).forEach(a=>{ myAtt[a.class_id]=a.status; });
+  const myAtt = {}; (Array.isArray(attMine.data)?attMine.data:[]).forEach(a=>{ myAtt[a.class_id]=a.status; });
   const classes = cls.data||[];
   const mine = pay.data||[];
   const enrolled = new Set(ids);
