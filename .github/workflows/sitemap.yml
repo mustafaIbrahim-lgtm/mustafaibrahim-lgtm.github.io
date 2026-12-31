@@ -1,0 +1,46 @@
+name: sitemap
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BASE: https://vtwrfgyoxteqctlamrdb.supabase.co
+      KEY: sb_publishable_iqgCwFRrC_mtU8yUgy5LlA_9g_AGko9
+      SITE: https://mustafaibrahim-lgtm.github.io/hessa
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate sitemap from published teachers
+        run: |
+          set -euo pipefail
+          TODAY=$(date -u +%F)
+          IDS=$(curl -fsS -H "apikey: $KEY" "$BASE/rest/v1/hessa_public_teachers?select=id&order=id" | jq -r '.[].id')
+          emit() { echo "  <url><loc>$1</loc><lastmod>$TODAY</lastmod><changefreq>$2</changefreq><priority>$3</priority></url>"; }
+          {
+            echo '<?xml version="1.0" encoding="UTF-8"?>'
+            echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            emit "$SITE/" weekly 1.0
+            emit "$SITE/teachers.html" daily 0.9
+            emit "$SITE/teacher.html" weekly 0.8
+            emit "$SITE/terms.html" monthly 0.5
+            emit "$SITE/board.html" monthly 0.6
+            emit "$SITE/game.html" monthly 0.6
+            for id in $IDS; do emit "$SITE/teacher.html?t=$id" weekly 0.7; done
+            echo '</urlset>'
+          } > hessa/sitemap.xml
+          cat hessa/sitemap.xml
+      - name: Commit if changed
+        run: |
+          git config user.name "hessa-sitemap-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if git diff --quiet -- hessa/sitemap.xml; then
+            echo "sitemap unchanged"
+            exit 0
+          fi
+          git add hessa/sitemap.xml
+          git commit -m "تحديث sitemap تلقائيًا من المدرسين المنشورين"
+          git push
