@@ -42,7 +42,7 @@ input[diri]{direction:ltr;text-align:left}textarea{min-height:96px}
     <div class="card"><h3>إزاي بتشتغل؟</h3>
       <p>١) المدرس بيبعت طلب انضمام، والإدارة بتراجعه وبتفعّل حسابه وبتديله بيانات الدخول.</p>
       <p>٢) المدرس بيحجز حصصه ويحدد سعرها، وبيعمل حسابات طلابه من شاشته.</p>
-      <p>٣) الطالب بيحجز ويدفع على محفظة المنصة، والإدارة بتأكد الدفع، والمدرس بيستلم مستحقاته بعد خصم عمولة ١٥٪ في فترة الإطلاق.</p>
+      <p>٣) الطالب بيحجز ويدفع على محفظة المنصة، والإدارة بتأكد الدفع، والمدرس بيستلم مستحقّاته بعد خصم عمولة المنصة، والاتفاق على النسبة بيتم مع الإدارة قبل النشر.</p>
       <a class="btn" href="./terms.html">إزاي تدفع والشروط</a>
       <a class="btn" href="./teachers.html" style="margin-top:8px">شوف المدرسين</a>
       <div id="tlist" hidden></div>
@@ -85,7 +85,7 @@ input[diri]{direction:ltr;text-align:left}textarea{min-height:96px}
 window.HESSA_CONFIG = {
   url: "https://vtwrfgyoxteqctlamrdb.supabase.co",
   key: "sb_publishable_iqgCwFRrC_mtU8yUgy5LlA_9g_AGko9",
-  launchNote: "عرض الإطلاق: 15% لأول 50 مدرس معتمد أو 3 شهور، بعدها 25% — واللي يتقبل في الفترة دي بيثبت على 15%."
+  launchNote: "عمولة المنصة بتتفق عليها الإدارة مع كل مدرس قبل نشر حصصه، وبتظهر في صفحة الشروط."
 };
 </script>
 <script>
@@ -356,7 +356,7 @@ async function teacherView(p){
       <div class="card stat" style="margin:0"><strong>${money(paidOut)}</strong><span>اتحوّل قبل كده</span></div>
       <div class="card stat" style="margin:0"><strong>${payRows.length}</strong><span>حصة مدفوعة</span></div>
     </div>
-    <div class="rule">الطالب بيدفع للمنصة، والمنصة بتخصم النسبة (${rateRow?(rateRow.rate_bps/100)+'%':'15%'}) والباقي بيبقى مستحق لك. التحويل بيتم بعد تأكيد الدفع من الإدارة، ومفيش تحويل أوتوماتيك. <a href="./terms.html" target="_blank" rel="noopener">الشروط</a></div>
+    <div class="rule">الطالب بيدفع للمنصة، والمنصة بتخصم النسبة المتفق عليها معاك (${rateRow?(rateRow.rate_bps/100)+'%':'تُحدَّد مع الإدارة'}) والباقي بيبقى مستحق لك. التحويل بيتم بعد تأكيد الدفع من الإدارة، ومفيش تحويل أوتوماتيك. <a href="./terms.html" target="_blank" rel="noopener">الشروط</a></div>
     ${payRows.slice(0,8).map(x=>`<div class="entry"><div><b>${money(x.net_cents||0)}</b><small>${date(x.created_at)} • من ${money(x.amount_cents)} بعد خصم ${money(x.fee_cents||0)}</small></div><span class="tag ${x.payout_at?'ok':'warn'}">${x.payout_at?'اتحوّل':'لسه'}</span></div>`).join('')||'<p class="muted">مفيش مدفوعات مؤكدة لسه.</p>'}
   </div>
   <div class="card"><h3>رقم محفظتي للتحويل</h3>
@@ -376,7 +376,7 @@ async function teacherView(p){
     <a class="btn" href="./teacher.html?t=${p.id}" target="_blank" rel="noopener">شوف صفحتك العامة</a>
     <p id="pfmsg" class="muted"></p>
   </div>
-  <div class="rule">نسبتك المسجلة: <b>${rateRow?(rateRow.rate_bps/100)+'%':'—'}</b>${rateRow?' سارية من '+day(rateRow.effective_at):''} • الحصة الأولى معفاة • الجدولة بتتوقف بعد 3 حصص غير مسددة.</div>
+  <div class="rule">نسبتك المسجلة: <b>${rateRow?(rateRow.rate_bps/100)+'%':'—'}</b>${rateRow?' سارية من '+day(rateRow.effective_at):' • تُحدَّد مع الإدارة'} • شروط العمولة والجدولة بيتم الاتفاق عليها مع الإدارة.</div>
   <div class="card"><h3>حصصي (${classes.length})</h3>
     ${classes.map(c=>{const started = new Date(c.starts_at) <= new Date(); const rec = charges.some(x=>x.class_id===c.id);
       const price = Number(c.price_cents||0);
