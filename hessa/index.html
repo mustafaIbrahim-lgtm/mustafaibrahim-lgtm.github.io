@@ -251,7 +251,7 @@ async function teacherView(p){
   const res = ids.length? await rest('hessa_resources?select=class_id,title,kind,review_state&class_id=in.('+ids.join(',')+')') : {data:[]};
   const chg = await rest('hessa_charges?select=class_id,ordinal,gross_cents,fee_cents,net_cents,rate_bps,completed_at&teacher_id=eq.'+p.id+'&order=ordinal');
   const rate = await rest('hessa_rate_history?select=rate_bps,effective_at&teacher_id=eq.'+p.id+'&order=effective_at.desc');
-  const att = ids.length? await rest('hessa_attendance?select=class_id,student_id,status&class_id=in.('+ids.join(',')+')') : {data:[]};
+  const att = ids.length? await rest('hessa_attendance?select=class_id,student_id,status,marked_at&class_id=in.('+ids.join(',')+')') : {data:[]};
   const attRows = Array.isArray(att.data)?att.data:[]; const attMap = {}; attRows.forEach(a=>{ attMap[a.class_id+':'+a.student_id] = a.status; });
   const st = await rest('hessa_my_students?select=student_id,display_name&order=display_name');
   const minePay = await rest('hessa_student_payments?select=id,class_id,student_id,amount_cents,fee_cents,net_cents,status,payout_at,created_at&teacher_id=eq.'+p.id+'&status=eq.confirmed&order=created_at.desc');
@@ -339,6 +339,16 @@ async function teacherView(p){
   <div class="card"><h3>المحتوى</h3>
     ${(res.data||[]).map(r=>`<div class="entry"><div><b>${esc(r.title)}</b><small>${({note:'مذكرة',homework:'واجب',video:'فيديو'})[r.kind]||r.kind}</small></div><span class="tag ${r.review_state==='published'?'ok':'warn'}">${r.review_state==='published'?'منشور':'مسودة'}</span></div>`).join('')||'<p class="muted">مفيش محتوى.</p>'}
   </div>
+  <div class="card"><h3>تقرير طلابي (${students.length})</h3>
+    <p class="muted">عدد الحصص ونسبة الحضور وآخر نشاط لكل طالب عندك.</p>
+    <label>الترتيب<select id="stusort">
+      <option value="name">الاسم</option>
+      <option value="pctDesc">أعلى حضور</option>
+      <option value="pctAsc">أقل حضور</option>
+      <option value="last">آخر نشاط</option>
+    </select></label>
+    <div id="sturep"></div>
+  </div>
   <div class="card"><h3>طلابي (${students.length})</h3>
     ${students.map(x=>`<div class="entry"><div><b>${esc(x.display_name)}</b></div><button class="btn sm" data-enroll="${x.student_id}">أضف لحصة</button></div>`).join('')||'<p class="muted">مفيش طلاب لسه.</p>'}
     <div id="enrollbox"></div>
@@ -386,6 +396,27 @@ async function teacherView(p){
     const r = await rpc('hessa_set_wallet',{p_wallet: el('walnum').value});
     m.textContent = (r.ok && r.data && r.data.ok) ? 'اتحفظ.' : 'مرفوض: ' + esc((r.data && r.data.error) || r.status);
   });
+  const stuRows = students.map(stu=>{
+    const clsIds = Array.from(new Set((enr.data||[]).filter(e=>e.student_id===stu.student_id).map(e=>e.class_id)));
+    const marks = attRows.filter(a=>a.student_id===stu.student_id);
+    const present = marks.filter(a=>a.status==='present').length;
+    const absent = marks.filter(a=>a.status==='absent').length;
+    const pct = (present+absent)? Math.round(present*100/(present+absent)) : null;
+    const last = marks.length? marks.map(a=>a.marked_at).filter(Boolean).sort().pop() : null;
+    return {id:stu.student_id, name:stu.display_name, cls:clsIds.length, present, absent, pct, last};
+  });
+  const drawStuRep = ()=>{
+    const sel = el('stusort'); const mode = sel? sel.value : 'name';
+    const rows = stuRows.slice();
+    if(mode==='name') rows.sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'));
+    if(mode==='pctDesc') rows.sort((a,b)=>(b.pct==null?-1:b.pct)-(a.pct==null?-1:a.pct));
+    if(mode==='pctAsc') rows.sort((a,b)=>(a.pct==null?999:a.pct)-(b.pct==null?999:b.pct));
+    if(mode==='last') rows.sort((a,b)=>String(b.last||'').localeCompare(String(a.last||'')));
+    const box = el('sturep'); if(!box) return;
+    box.innerHTML = rows.map(r=>`<div class="entry"><div><b>${esc(r.name)}</b><small>${r.cls} حصة • حضور ${r.pct==null?'—':r.pct+'%'} (${r.present} حاضر / ${r.absent} غايب) • آخر نشاط: ${r.last?day(r.last):'—'}</small></div><span class="tag ${r.pct==null?'':(r.pct>=70?'ok':'warn')}">${r.pct==null?'لسه':r.pct+'%'}</span></div>`).join('') || '<p class="muted">مفيش طلاب لسه.</p>';
+  };
+  drawStuRep();
+  if(el('stusort')) el('stusort').addEventListener('change', drawStuRep);
   for(const b of el('view').querySelectorAll('[data-att]')) b.addEventListener('click', ()=>{
     const cid = b.dataset.att;
     const box = el('attbox');
@@ -490,7 +521,7 @@ async function studentView(p){
   const booked = new Set(mine.filter(x=>x.status!=='rejected').map(x=>x.class_id));
   const avail = (open.data||[]).filter(c=>!booked.has(c.id) && !enrolled.has(c.id));
   const statusTag = st => st==='confirmed' ? '<span class="tag ok">متأكد</span>' : st==='rejected' ? '<span class="tag bad">مرفوض</span>' : '<span class="tag warn">بانتظار التأكيد</span>';
-  const titleOf = cid => { const c = (open.data||[]).find(x=>x.id===cid); return c ? c.title : 'حصة'; };
+  const titleOf = cid => { const c = (cls.data||[]).find(x=>x.id===cid) || (open.data||[]).find(x=>x.id===cid); return c ? c.title : 'حصة'; };
   el('view').innerHTML = `
   ${reminderBanner(classes,'student')}
   <div class="card"><h3>حصص متاحة للحجز (${avail.length})</h3>
@@ -499,7 +530,7 @@ async function studentView(p){
     <div id="paybox"></div>
   </div>
   <div class="card"><h3>مدفوعاتي (${mine.length})</h3>
-    ${mine.map(x=>`<div class="entry"><div><b>${esc(titleOf(x.class_id))}</b><small>${money(x.amount_cents)} • ${date(x.created_at)}</small>${x.note?'<br><small class="muted">'+esc(x.note)+'</small>':''}${x.proof_path?'<br><small class="muted">فيه صورة إثبات مرفوعة</small>':''}</div><div style="display:grid;gap:6px">${statusTag(x.status)}${(x.status==='pending' && !x.proof_path)?`<button class="btn sm" data-proof="${x.id}">أرفق صورة التحويل</button>`:''}</div></div>`).join('')||'<p class="muted">مفيش مدفوعات لسه.</p>'}
+    ${mine.map(x=>`<div class="entry"><div><b>${esc(titleOf(x.class_id))}</b><small>${money(x.amount_cents)} • ${date(x.created_at)}</small>${x.note?'<br><small class="muted">'+esc(x.note)+'</small>':''}${x.proof_path?'<br><small class="muted">فيه صورة إثبات مرفوعة</small>':''}</div><div style="display:grid;gap:6px">${statusTag(x.status)}${(x.status==='pending' && !x.proof_path)?`<button class="btn sm" data-proof="${x.id}">أرفق صورة التحويل</button>`:''}${x.status==='confirmed'?`<button class="btn sm" data-rcpt="${x.id}">الإيصال</button>`:''}</div></div>`).join('')||'<p class="muted">مفيش مدفوعات لسه.</p>'}
     <input type="file" id="prooffile" accept="image/*" hidden>
     <p id="proofmsg" class="muted"></p>
   </div>
@@ -531,6 +562,29 @@ async function studentView(p){
   });
   let proofTarget = null;
   const fileInput = el('prooffile');
+  for(const b of el('view').querySelectorAll('[data-rcpt]')) b.addEventListener('click', ()=>{
+    const p = mine.find(x=>x.id===b.dataset.rcpt); if(!p) return;
+    const num = 'H-' + String(p.id).replace(/-/g,'').slice(0,8).toUpperCase();
+    const html = '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>إيصال '+num+'</title>'
+      + '<style>body{font-family:system-ui,Segoe UI,Tahoma,sans-serif;background:#f6f6fb;margin:0;padding:28px;color:#211f3e}'
+      + '.r{max-width:520px;margin:auto;background:#fff;border:1px solid #ddd;border-radius:14px;padding:22px}'
+      + 'h1{font-size:20px;margin:0 0 4px}.m{color:#666;font-size:13px}'
+      + 'table{width:100%;border-collapse:collapse;margin-top:14px}td{padding:9px 4px;border-bottom:1px solid #eee;font-size:14px}'
+      + 'td:first-child{color:#666;width:42%}.ok{display:inline-block;margin-top:12px;background:#e8f7ee;color:#1a7f43;border-radius:8px;padding:6px 10px;font-size:13px}'
+      + '.no{font-size:12px;color:#888;margin-top:14px}@media print{body{background:#fff}.r{border:0}}</style>'
+      + '<div class="r"><h1>إيصال دفع</h1><div class="m">منصة حصة</div><table>'
+      + '<tr><td>رقم الإيصال</td><td dir="ltr">'+num+'</td></tr>'
+      + '<tr><td>التاريخ</td><td>'+date(p.created_at)+'</td></tr>'
+      + '<tr><td>الحصة</td><td>'+esc(titleOf(p.class_id))+'</td></tr>'
+      + '<tr><td>المبلغ</td><td>'+money(p.amount_cents)+'</td></tr>'
+      + '<tr><td>طريقة الدفع</td><td>فودافون كاش — محفظة المنصة</td></tr>'
+      + '<tr><td>الطالب</td><td dir="ltr">'+esc(S.user.email)+'</td></tr>'
+      + '</table><div class="ok">مدفوع ومؤكد</div>'
+      + '<div class="no">الإيصال ده صادر من منصة حصة. احتفظ بيه للرجوع له.</div></div></body></html>';
+    const w = window.open('', '_blank');
+    if(!w){ alert('المتصفح منع فتح نافذة الإيصال.'); return; }
+    w.document.write(html); w.document.close();
+  });
   for(const b of el('view').querySelectorAll('[data-proof]')) b.addEventListener('click', ()=>{
     proofTarget = b.dataset.proof;
     el('proofmsg').textContent = '';
@@ -815,6 +869,7 @@ el('out').addEventListener('click', async ()=>{ await auth('logout',{}).catch(()
 
 (async()=>{ if(S){ await render(); } })();
 </script></body></html>
+
 
 
 
