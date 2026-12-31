@@ -89,7 +89,7 @@ function notFound(msg){
 
 function el(id){ return document.getElementById(id); }
 
-const arDate = s => new Date(s).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'});
+const arDate = s => new Date(s).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'}).replace(/ /g,'\u00A0');
 const money = c => '<span dir="ltr">'+String(Math.round((c||0)/100)).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d])+'</span> ج.م';
 
 (async ()=>{
