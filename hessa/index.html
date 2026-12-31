@@ -259,6 +259,8 @@ async function teacherView(p){
   const res = ids.length? await rest('hessa_resources?select=class_id,title,kind,review_state&class_id=in.('+ids.join(',')+')') : {data:[]};
   const chg = await rest('hessa_charges?select=class_id,ordinal,gross_cents,fee_cents,net_cents,rate_bps,completed_at&teacher_id=eq.'+p.id+'&order=ordinal');
   const rate = await rest('hessa_rate_history?select=rate_bps,effective_at&teacher_id=eq.'+p.id+'&order=effective_at.desc');
+  const grd = ids.length? await rest('hessa_grades?select=class_id,student_id,score,max_score,graded_at&class_id=in.('+ids.join(',')+')') : {data:[]};
+  const grRows = Array.isArray(grd.data)?grd.data:[];
   const att = ids.length? await rest('hessa_attendance?select=class_id,student_id,status,marked_at&class_id=in.('+ids.join(',')+')') : {data:[]};
   const attRows = Array.isArray(att.data)?att.data:[]; const attMap = {}; attRows.forEach(a=>{ attMap[a.class_id+':'+a.student_id] = a.status; });
   const st = await rest('hessa_my_students?select=student_id,display_name&order=display_name');
@@ -339,9 +341,10 @@ async function teacherView(p){
   <div class="card"><h3>حصصي (${classes.length})</h3>
     ${classes.map(c=>{const started = new Date(c.starts_at) <= new Date(); const rec = charges.some(x=>x.class_id===c.id);
       const price = Number(c.price_cents||0);
-      return `<div class="entry"><div><b>${esc(c.title)}</b><small>${date(c.starts_at)} • ${countBy(c.id)} طالب • ${c.completed_at?'خلصت':(started?'جاهزة للتسجيل':'قادمة')} • ${price>0?'سعرها '+money(price):'مفيش سعر'}</small></div><div style="display:grid;gap:6px">${(!c.completed_at && started && !rec)?`<button class="btn sm" data-rec="${c.id}">تسجيل الحصة</button>`:''}${price>0?'':`<button class="btn sm" data-price="${c.id}">حدد السعر</button>`}${countBy(c.id)?`<button class="btn sm" data-att="${c.id}">الحضور</button>`:''}</div></div>`;}).join('')||'<p class="muted">مفيش حصص.</p>'}
+      return `<div class="entry"><div><b>${esc(c.title)}</b><small>${date(c.starts_at)} • ${countBy(c.id)} طالب • ${c.completed_at?'خلصت':(started?'جاهزة للتسجيل':'قادمة')} • ${price>0?'سعرها '+money(price):'مفيش سعر'}</small></div><div style="display:grid;gap:6px">${(!c.completed_at && started && !rec)?`<button class="btn sm" data-rec="${c.id}">تسجيل الحصة</button>`:''}${price>0?'':`<button class="btn sm" data-price="${c.id}">حدد السعر</button>`}${countBy(c.id)?`<button class="btn sm" data-att="${c.id}">الحضور</button><button class="btn sm" data-gr="${c.id}">الدرجات</button>`:''}</div></div>`;}).join('')||'<p class="muted">مفيش حصص.</p>'}
     <div id="pricebox"></div>
     <div id="attbox"></div>
+    <div id="grbox"></div>
     <div id="recbox"></div>
   </div>
   <div class="card"><h3>المحتوى</h3>
@@ -411,7 +414,10 @@ async function teacherView(p){
     const absent = marks.filter(a=>a.status==='absent').length;
     const pct = (present+absent)? Math.round(present*100/(present+absent)) : null;
     const last = marks.length? marks.map(a=>a.marked_at).filter(Boolean).sort().pop() : null;
-    return {id:stu.student_id, name:stu.display_name, cls:clsIds.length, present, absent, pct, last};
+    const gs = grRows.filter(g=>g.student_id===stu.student_id && Number(g.max_score)>0);
+    const gpct = gs.length? Math.round(gs.reduce((a,g)=>a+(Number(g.score)/Number(g.max_score)),0)/gs.length*100) : null;
+    const glast = gs.length? gs.slice().sort((a,b)=>String(b.graded_at||'').localeCompare(String(a.graded_at||'')))[0] : null;
+    return {id:stu.student_id, name:stu.display_name, cls:clsIds.length, present, absent, pct, last, gpct, glast};
   });
   const drawStuRep = ()=>{
     const sel = el('stusort'); const mode = sel? sel.value : 'name';
@@ -421,10 +427,43 @@ async function teacherView(p){
     if(mode==='pctAsc') rows.sort((a,b)=>(a.pct==null?999:a.pct)-(b.pct==null?999:b.pct));
     if(mode==='last') rows.sort((a,b)=>String(b.last||'').localeCompare(String(a.last||'')));
     const box = el('sturep'); if(!box) return;
-    box.innerHTML = rows.map(r=>`<div class="entry"><div><b>${esc(r.name)}</b><small>${r.cls} حصة • حضور ${r.pct==null?'—':r.pct+'%'} (${r.present} حاضر / ${r.absent} غايب) • آخر نشاط: ${r.last?day(r.last):'—'}</small></div><span class="tag ${r.pct==null?'':(r.pct>=70?'ok':'warn')}">${r.pct==null?'لسه':r.pct+'%'}</span></div>`).join('') || '<p class="muted">مفيش طلاب لسه.</p>';
+    box.innerHTML = rows.map(r=>`<div class="entry"><div><b>${esc(r.name)}</b><small>${r.cls} حصة • حضور ${r.pct==null?'—':r.pct+'%'} (${r.present} حاضر / ${r.absent} غايب) • ${r.gpct==null?'مفيش درجات':('متوسط الدرجات '+r.gpct+'%'+(r.glast?(' • آخر درجة '+arDig(r.glast.score)+' من '+arDig(r.glast.max_score)):''))} • آخر نشاط: ${r.last?day(r.last):'—'}</small></div><span class="tag ${r.pct==null?'':(r.pct>=70?'ok':'warn')}">${r.pct==null?'لسه':r.pct+'%'}</span></div>`).join('') || '<p class="muted">مفيش طلاب لسه.</p>';
   };
   drawStuRep();
   if(el('stusort')) el('stusort').addEventListener('change', drawStuRep);
+  for(const b of el('view').querySelectorAll('[data-gr]')) b.addEventListener('click', ()=>{
+    const cid = b.dataset.gr;
+    const box = el('grbox');
+    const rows = (enr.data||[]).filter(e=>e.class_id===cid);
+    const nameOf = sid => { const x = students.find(s=>s.student_id===sid); return x?x.display_name:'طالب'; };
+    if(!rows.length){ box.innerHTML = '<p class="muted">مفيش طلاب مسجلين في الحصة دي.</p>'; return; }
+    const draw = ()=>{
+      box.innerHTML = `<div class="rule">درجات حصة: <b>${esc((classes.find(c=>c.id===cid)||{}).title||'')}</b> — اكتب الدرجة والدرجة النهائية لكل طالب.</div>` +
+        rows.map(e=>{ const g = grRows.find(x=>x.class_id===cid && x.student_id===e.student_id) || {};
+          return `<div class="entry"><div><b>${esc(nameOf(e.student_id))}</b><small>${g.score!=null?('مسجل: '+arDig(g.score)+' من '+arDig(g.max_score)):'لسه متسجلش'}</small></div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <input id="sc_${e.student_id}" type="number" min="0" step="0.5" value="${g.score!=null?g.score:''}" style="width:74px" placeholder="الدرجة">
+              <input id="mx_${e.student_id}" type="number" min="1" step="0.5" value="${g.max_score!=null?g.max_score:20}" style="width:74px" placeholder="من">
+              <button class="btn sm" data-gsave="${cid}|${e.student_id}">حفظ</button>
+            </div></div>`; }).join('') +
+        `<p id="grmsg" class="muted"></p>`;
+      for(const sb of box.querySelectorAll('[data-gsave]')) sb.addEventListener('click', async ()=>{
+        const [c2,s2] = sb.dataset.gsave.split('|');
+        const sc = Number((el('sc_'+s2)||{}).value), mx = Number((el('mx_'+s2)||{}).value);
+        const m = el('grmsg');
+        if(!(mx>0) || sc<0 || sc>mx){ m.textContent = 'الدرجة لازم تكون بين صفر والدرجة النهائية.'; return; }
+        m.textContent = 'جاري الحفظ…';
+        const r = await rest('hessa_grades?on_conflict=class_id,student_id',{method:'POST',
+          headers:{Prefer:'resolution=merge-duplicates,return=representation'},
+          body:JSON.stringify({class_id:c2,student_id:s2,score:sc,max_score:mx})});
+        if(r.ok){ const i = grRows.findIndex(x=>x.class_id===c2 && x.student_id===s2);
+          if(i>-1) grRows[i] = r.data[0]; else grRows.push(r.data[0]);
+          m.textContent='اتحفظ.'; draw(); drawStuRep(); }
+        else { m.textContent = 'مرفوض: '+((r.data&&(r.data.message||r.data.hint))||r.status); }
+      });
+    };
+    draw();
+  });
   for(const b of el('view').querySelectorAll('[data-att]')) b.addEventListener('click', ()=>{
     const cid = b.dataset.att;
     const box = el('attbox');
@@ -521,6 +560,8 @@ async function studentView(p){
   const res = ids.length? await rest('hessa_resources?select=class_id,title,kind,published_at&class_id=in.('+ids.join(',')+')&review_state=eq.published&order=published_at.desc') : {data:[]};
   const open = await rest('hessa_open_classes?select=id,title,starts_at,price_cents,teacher_name,subject&order=starts_at');
   const pay = await rest('hessa_student_payments?select=id,class_id,amount_cents,status,created_at,note,proof_path&order=created_at.desc');
+  const grMine = await rest('hessa_grades?select=class_id,score,max_score&student_id=eq.'+p.id);
+  const myGr = {}; (Array.isArray(grMine.data)?grMine.data:[]).forEach(g=>{ myGr[g.class_id]=g; });
   const attMine = await rest('hessa_attendance?select=class_id,status&student_id=eq.'+p.id);
   const myAtt = {}; (Array.isArray(attMine.data)?attMine.data:[]).forEach(a=>{ myAtt[a.class_id]=a.status; });
   const classes = cls.data||[];
@@ -543,7 +584,7 @@ async function studentView(p){
     <p id="proofmsg" class="muted"></p>
   </div>
   <div class="card"><h3>حصصي (${classes.length})</h3>
-    ${classes.map(c=>{const a=myAtt[c.id]; return `<div class="entry"><div><b>${esc(c.title)}</b><small>${date(c.starts_at)} • ${c.completed_at?'خلصت':'قادمة'}</small></div>${a==='present'?'<span class="tag ok">حاضر</span>':(a==='absent'?'<span class="tag bad">غايب</span>':'<span class="tag">الحضور لسه</span>')}</div>`;}).join('')||'<p class="muted">مفيش حصص مسجّلة.</p>'}
+    ${classes.map(c=>{const a=myAtt[c.id]; return `<div class="entry"><div><b>${esc(c.title)}</b><small>${date(c.starts_at)} • ${c.completed_at?'خلصت':'قادمة'}${myGr[c.id]?(' • درجتك '+arDig(myGr[c.id].score)+' من '+arDig(myGr[c.id].max_score)):''}</small></div>${a==='present'?'<span class="tag ok">حاضر</span>':(a==='absent'?'<span class="tag bad">غايب</span>':'<span class="tag">الحضور لسه</span>')}</div>`;}).join('')||'<p class="muted">مفيش حصص مسجّلة.</p>'}
   </div>
   <div class="card"><h3>محتوى صفّي</h3>
     ${(res.data||[]).map(r=>`<div class="entry"><div><b>${esc(r.title)}</b><small>${({note:'مذكرة',homework:'واجب',video:'فيديو'})[r.kind]||r.kind}</small></div><span class="tag">منشور</span></div>`).join('')||'<p class="muted">مفيش محتوى منشور.</p>'}
@@ -877,6 +918,7 @@ el('out').addEventListener('click', async ()=>{ await auth('logout',{}).catch(()
 
 (async()=>{ if(S){ await render(); } })();
 </script></body></html>
+
 
 
 
