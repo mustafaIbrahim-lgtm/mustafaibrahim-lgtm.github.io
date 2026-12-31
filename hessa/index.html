@@ -250,6 +250,13 @@ function reminderBanner(classes, who){
   return `<div class="card" style="background:#fff4e5;border-color:#f0c48a"><h3>${label} ${when} — الساعة ${tm}</h3><p class="muted">${esc(c.title)}</p></div>`;
 }
 
+function pointsFrom(attRows, grRows){
+  let p = 0;
+  (attRows||[]).forEach(a=>{ if(a.status==='present') p += 10; });
+  (grRows||[]).forEach(g=>{ const mx = Number(g.max_score)||0; if(mx>0){ const pct = Number(g.score)/mx; if(pct>=0.8) p += 15; else if(pct>=0.5) p += 5; } });
+  return p;
+}
+
 async function teacherView(p){
   const acct = await rest('hessa_teacher_accounts?select=completed_count,locked_at&teacher_id=eq.'+p.id);
   const cls = await rest('hessa_classes?select=id,title,starts_at,completed_at,price_cents&teacher_id=eq.'+p.id+'&order=starts_at.desc');
@@ -263,6 +270,10 @@ async function teacherView(p){
   const grRows = Array.isArray(grd.data)?grd.data:[];
   const att = ids.length? await rest('hessa_attendance?select=class_id,student_id,status,marked_at&class_id=in.('+ids.join(',')+')') : {data:[]};
   const attRows = Array.isArray(att.data)?att.data:[]; const attMap = {}; attRows.forEach(a=>{ attMap[a.class_id+':'+a.student_id] = a.status; });
+  const rw = await rest('hessa_rewards?select=id,title,cost_points,active&teacher_id=eq.'+p.id+'&order=created_at');
+  const rwRows = Array.isArray(rw.data)?rw.data:[];
+  const rd = await rest('hessa_redemptions?select=id,reward_id,student_id,points,status,created_at&teacher_id=eq.'+p.id+'&order=created_at.desc');
+  const rdRows = Array.isArray(rd.data)?rd.data:[];
   const st = await rest('hessa_my_students?select=student_id,display_name&order=display_name');
   const minePay = await rest('hessa_student_payments?select=id,class_id,student_id,amount_cents,fee_cents,net_cents,status,payout_at,created_at&teacher_id=eq.'+p.id+'&status=eq.confirmed&order=created_at.desc');
   const payRows = minePay.data||[];
@@ -370,6 +381,19 @@ async function teacherView(p){
     <div id="stbox"></div>
     <p id="stmsg" class="muted"></p>
   </div>
+  <div class="card"><h3>المكافآت</h3>
+    <p class="muted">حدّد مكافآت بنقاط، والطالب يستبدلها من رصيده، وإنت توافق وتسلّم.</p>
+    ${rwRows.length?rwRows.map(r=>`<div class="entry"><div><b>${esc(r.title)}</b><small>${arDig(r.cost_points)} نقطة${r.active?'':' • موقوفة'}</small></div><span class="tag">${arDig(r.cost_points)}</span></div>`).join(''):'<p class="muted">مفيش مكافآت لسه.</p>'}
+    <div id="rwbox"></div>
+    <label>مكافأة جديدة<input id="rwtitle" maxlength="80" placeholder="مثال: حصة مراجعة مجانية"></label>
+    <label>تكلفتها بالنقاط<input id="rwcost" type="number" min="1" step="5" value="50"></label>
+    <button class="btn primary" id="rwadd">أضف مكافأة</button>
+    <p id="rwmsg" class="muted"></p>
+    <div class="rule">طلبات الاستبدال</div>
+    ${rdRows.length?rdRows.map(r=>{const nm=(students.find(x=>x.student_id===r.student_id)||{}).display_name||'طالب';const ttl=(rwRows.find(x=>x.id===r.reward_id)||{}).title||'مكافأة';
+      const stg=r.status==='pending'?'<span class="tag warn">بانتظار موافقتك</span>':r.status==='approved'?'<span class="tag ok">موافق — لسه متسلّمتش</span>':r.status==='delivered'?'<span class="tag ok">اتسلّمت</span>':'<span class="tag bad">مرفوض</span>';
+      return `<div class="entry"><div><b>${esc(nm)} — ${esc(ttl)}</b><small>${arDig(r.points)} نقطة • ${date(r.created_at)}</small></div><div style="display:grid;gap:6px">${stg}${r.status==='pending'?`<button class="btn sm" data-rdok="${r.id}">موافقة</button><button class="btn sm" data-rdno="${r.id}">رفض</button>`:''}${r.status==='approved'?`<button class="btn sm" data-rddl="${r.id}">تم التسليم</button>`:''}</div></div>`;}).join(''):'<p class="muted">مفيش طلبات استبدال.</p>'}
+  </div>
   <div class="card"><h3>جدولة حصة جديدة</h3>
     <label>عنوان الحصة<input id="cltitle" maxlength="120" placeholder="مثال: مراجعة الباب الأول"></label>
     <label>الميعاد<input id="clstart" type="datetime-local"></label>
@@ -380,6 +404,15 @@ async function teacherView(p){
     ${charges.map(c=>`<div class="entry"><div><b>حصة ${c.ordinal}</b><small>${date(c.completed_at)} • ${(c.rate_bps/100)}%</small></div><div style="text-align:left"><b>${money(c.fee_cents)}</b><br><small>من ${money(c.gross_cents)} • صافي ${money(c.net_cents)}</small></div></div>`).join('')||'<p class="muted">مفيش رسوم مسجّلة.</p>'}
   </div>
   ${passwordCard()}`;
+  for(const b of el('view').querySelectorAll('[data-redeem]')) b.addEventListener('click', async ()=>{
+    const rwId = b.dataset.redeem;
+    const reward = rwList.find(x=>x.id===rwId); if(!reward) return;
+    const m = el('rwmsg2');
+    if(ptsBal < Number(reward.cost_points)){ m.textContent = 'رصيدك مش كفاية.'; return; }
+    b.disabled = true; m.textContent = 'جاري الإرسال…';
+    const r = await rest('hessa_redemptions',{method:'POST',body:JSON.stringify({reward_id:rwId,student_id:p.id,teacher_id:reward.teacher_id,points:Number(reward.cost_points)})});
+    if(r.ok){ await render(); } else { b.disabled = false; m.textContent = 'مرفوض: '+((r.data&&(r.data.message||r.data.hint))||r.status); }
+  });
   wirePasswordCard();
   el('aigo').addEventListener('click', async ()=>{
     const t = el('aitopic').value.trim(); const g = el('aigrade').value.trim();
@@ -437,6 +470,22 @@ async function teacherView(p){
   };
   drawStuRep();
   if(el('stusort')) el('stusort').addEventListener('change', drawStuRep);
+  if(el('rwadd')) el('rwadd').addEventListener('click', async ()=>{
+    const t = (el('rwtitle').value||'').trim(), c = Number(el('rwcost').value);
+    const m = el('rwmsg');
+    if(t.length < 3){ m.textContent = 'اكتب اسم المكافأة.'; return; }
+    if(!(c > 0)){ m.textContent = 'اكتب تكلفة بالنقاط أكبر من صفر.'; return; }
+    m.textContent = 'جاري الحفظ…';
+    const r = await rest('hessa_rewards',{method:'POST',body:JSON.stringify({teacher_id:p.id,title:t,cost_points:Math.round(c)})});
+    if(r.ok){ await render(); } else { m.textContent = 'مرفوض: '+((r.data&&(r.data.message||r.data.hint))||r.status); }
+  });
+  const setRd = async (id, status)=>{
+    const r = await rest('hessa_redemptions?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:status,decided_at:new Date().toISOString()})});
+    if(r.ok) await render(); else alert('مرفوض: '+((r.data&&(r.data.message||r.data.hint))||r.status));
+  };
+  for(const b of el('view').querySelectorAll('[data-rdok]')) b.addEventListener('click', ()=>setRd(b.dataset.rdok,'approved'));
+  for(const b of el('view').querySelectorAll('[data-rdno]')) b.addEventListener('click', ()=>setRd(b.dataset.rdno,'rejected'));
+  for(const b of el('view').querySelectorAll('[data-rddl]')) b.addEventListener('click', ()=>setRd(b.dataset.rddl,'delivered'));
   for(const b of el('view').querySelectorAll('[data-gr]')) b.addEventListener('click', ()=>{
     const cid = b.dataset.gr;
     const box = el('grbox');
@@ -566,12 +615,19 @@ async function studentView(p){
   const res = ids.length? await rest('hessa_resources?select=class_id,title,kind,published_at&class_id=in.('+ids.join(',')+')&review_state=eq.published&order=published_at.desc') : {data:[]};
   const open = await rest('hessa_open_classes?select=id,title,starts_at,price_cents,teacher_name,subject&order=starts_at');
   const pay = await rest('hessa_student_payments?select=id,class_id,amount_cents,status,created_at,note,proof_path&order=created_at.desc');
+  const rwMine = await rest('hessa_rewards?select=id,teacher_id,title,cost_points&active=eq.true&order=cost_points');
+  const rwList = Array.isArray(rwMine.data)?rwMine.data:[];
+  const rdMine = await rest('hessa_redemptions?select=id,reward_id,points,status,created_at&student_id=eq.'+p.id+'&order=created_at.desc');
+  const rdList = Array.isArray(rdMine.data)?rdMine.data:[];
   const grMine = await rest('hessa_grades?select=class_id,score,max_score&student_id=eq.'+p.id);
   const myGr = {}; (Array.isArray(grMine.data)?grMine.data:[]).forEach(g=>{ myGr[g.class_id]=g; });
   const attMine = await rest('hessa_attendance?select=class_id,status&student_id=eq.'+p.id);
   const myAtt = {}; (Array.isArray(attMine.data)?attMine.data:[]).forEach(a=>{ myAtt[a.class_id]=a.status; });
   const classes = cls.data||[];
   const mine = pay.data||[];
+  const ptsEarn = pointsFrom(Array.isArray(attMine.data)?attMine.data:[], Array.isArray(grMine.data)?grMine.data:[]);
+  const ptsSpent = rdList.filter(r=>r.status!=='rejected').reduce((a,r)=>a+Number(r.points||0),0);
+  const ptsBal = Math.max(0, ptsEarn - ptsSpent);
   const enrolled = new Set(ids);
   const booked = new Set(mine.filter(x=>x.status!=='rejected').map(x=>x.class_id));
   const avail = (open.data||[]).filter(c=>!booked.has(c.id) && !enrolled.has(c.id));
@@ -591,6 +647,17 @@ async function studentView(p){
   </div>
   <div class="card"><h3>حصصي (${classes.length})</h3>
     ${classes.map(c=>{const a=myAtt[c.id]; return `<div class="entry"><div><b>${esc(c.title)}</b><small>${date(c.starts_at)} • ${c.completed_at?'خلصت':'قادمة'}${myGr[c.id]?(' • درجتك '+arDig(myGr[c.id].score)+' من '+arDig(myGr[c.id].max_score)):''}</small></div>${a==='present'?'<span class="tag ok">حاضر</span>':(a==='absent'?'<span class="tag bad">غايب</span>':'<span class="tag">الحضور لسه</span>')}</div>`;}).join('')||'<p class="muted">مفيش حصص مسجّلة.</p>'}
+  </div>
+  <div class="card"><h3>نقاطي</h3>
+    <div class="entry" style="border:0"><div><b>${arDig(ptsBal)} نقطة</b><small>رصيدك الحالي • كسبت ${arDig(ptsEarn)} وخدت مكافآت بـ${arDig(ptsSpent)}</small></div><span class="tag ok">${arDig(ptsBal)}</span></div>
+    <div class="rule">إزاي بتكسب نقاط: ١٠ نقاط لكل حصة تحضرها • ١٥ نقطة لدرجة ٨٠٪ أو أكتر • ٥ نقاط لدرجة ٥٠٪ أو أكتر.</div>
+    ${rwList.length?rwList.map(r=>{const can = ptsBal >= Number(r.cost_points);
+      return `<div class="entry"><div><b>${esc(r.title)}</b><small>${arDig(r.cost_points)} نقطة</small></div><button class="btn sm ${can?'primary':''}" data-redeem="${r.id}" ${can?'':'disabled'}>${can?'استبدل':'رصيدك أقل'}</button></div>`;}).join(''):'<p class="muted">مدرسك لسه مفيش عنده مكافآت.</p>'}
+    <div class="rule">طلباتي</div>
+    ${rdList.length?rdList.map(r=>{const ttl=(rwList.find(x=>x.id===r.reward_id)||{}).title||'مكافأة';
+      const stg=r.status==='pending'?'<span class="tag warn">بانتظار موافقة المدرس</span>':r.status==='approved'?'<span class="tag ok">موافق — استلمها من مدرسك</span>':r.status==='delivered'?'<span class="tag ok">اتسلّمت</span>':'<span class="tag bad">مرفوض</span>';
+      return `<div class="entry"><div><b>${esc(ttl)}</b><small>${arDig(r.points)} نقطة • ${date(r.created_at)}</small></div>${stg}</div>`;}).join(''):'<p class="muted">مفيش طلبات استبدال.</p>'}
+    <p id="rwmsg2" class="muted"></p>
   </div>
   <div class="card"><h3>محتوى صفّي</h3>
     ${(res.data||[]).map(r=>`<div class="entry"><div><b>${esc(r.title)}</b><small>${({note:'مذكرة',homework:'واجب',video:'فيديو'})[r.kind]||r.kind}</small></div><span class="tag">منشور</span></div>`).join('')||'<p class="muted">مفيش محتوى منشور.</p>'}
