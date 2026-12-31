@@ -93,9 +93,17 @@ let S = JSON.parse(localStorage.getItem('hessa.s')||'null');
 const el = id => document.getElementById(id);
 const PAY_WALLET = '01027929975';
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money = c => '<bdi>'+(c/100).toLocaleString('ar-EG',{maximumFractionDigits:0})+' ج.م</bdi>';
-const date = s => '<bdi>'+new Date(s).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})+'</bdi>';
-const day = s => '<bdi>'+new Date(s).toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit',year:'numeric'})+'</bdi>';
+const AR_D = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const arDig = v => String(v).replace(/[0-9]/g, d=>AR_D[+d]);
+const p2 = n => String(n).padStart(2,'0');
+function cairoParts(s){
+  const f = new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+  const p = {}; f.formatToParts(new Date(s)).forEach(x=>{ p[x.type]=x.value; });
+  return {date:p.day+'/'+p.month+'/'+p.year, time:p.hour+':'+p.minute};
+}
+const money = c => '<span dir="ltr">'+arDig((c/100).toLocaleString('en-US',{maximumFractionDigits:0}))+'</span> ج.م';
+const date = s => { const t=cairoParts(s); return '<span dir="ltr">'+arDig(t.date+' '+t.time)+'</span>'; };
+const day = s => { const t=cairoParts(s); return '<span dir="ltr">'+arDig(t.date)+'</span>'; };
 const cairoDay = () => new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
 const ROLES = {teacher:'مدرس',student:'طالب',admin:'إدارة',applicant:'متقدم'};
 
