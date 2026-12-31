@@ -160,11 +160,30 @@ function credBox(title, email, password, wa){
 
 async function signIn(email,pw){ const s = await auth('token?grant_type=password',{email,password:pw}); setSession(s); await render(); }
 
+let __rb=false, __rq=false;
 async function render(){
+  if(__rb){ __rq=true; return; }
+  __rb=true;
+  try{ await renderInner(); }
+  finally{
+    __rb=false;
+    if(__rq){ __rq=false; setTimeout(()=>{ render(); }, 0); }
+  }
+}
+
+async function renderInner(){
   if(!S){ el('landing').hidden=false; el('app').hidden=true; el('envtag').textContent='منصة المدرسين'; el('envtag').className='tag'; return; }
   el('landing').hidden=true; el('app').hidden=false;
   const me = await rest('hessa_profiles?select=id,display_name,role&id=eq.'+S.user.id);
   if(!me.ok || !me.data || !me.data.length){
+    if(me.status===401 || me.status===0){
+      try{ await auth('logout',{}); }catch(e){}
+      setSession(null);
+      el('landing').hidden=false; el('app').hidden=true;
+      el('envtag').textContent='منصة المدرسين'; el('envtag').className='tag';
+      const eb = el('err'); if(eb) eb.textContent='انتهت الجلسة، سجّل دخول تاني.';
+      return;
+    }
     el('view').innerHTML = '<div class="card"><h3>مفيش حساب مفعّل</h3><p class="muted">الحساب ده مالوش ملف على المنصة ('+me.status+'). كلّم الإدارة.</p></div>';
     el('who').textContent = S.user.email; el('rolesub').textContent = 'بدون دور'; return;
   }
@@ -746,6 +765,7 @@ el('out').addEventListener('click', async ()=>{ await auth('logout',{}).catch(()
 
 (async()=>{ if(S){ await render(); } })();
 </script></body></html>
+
 
 
 
