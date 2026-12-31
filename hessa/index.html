@@ -427,7 +427,13 @@ async function teacherView(p){
     if(mode==='pctAsc') rows.sort((a,b)=>(a.pct==null?999:a.pct)-(b.pct==null?999:b.pct));
     if(mode==='last') rows.sort((a,b)=>String(b.last||'').localeCompare(String(a.last||'')));
     const box = el('sturep'); if(!box) return;
-    box.innerHTML = rows.map(r=>`<div class="entry"><div><b>${esc(r.name)}</b><small>${r.cls} حصة • حضور ${r.pct==null?'—':r.pct+'%'} (${r.present} حاضر / ${r.absent} غايب) • ${r.gpct==null?'مفيش درجات':('متوسط الدرجات '+r.gpct+'%'+(r.glast?(' • آخر درجة '+arDig(r.glast.score)+' من '+arDig(r.glast.max_score)):''))} • آخر نشاط: ${r.last?day(r.last):'—'}</small></div><span class="tag ${r.pct==null?'':(r.pct>=70?'ok':'warn')}">${r.pct==null?'لسه':r.pct+'%'}</span></div>`).join('') || '<p class="muted">مفيش طلاب لسه.</p>';
+    box.innerHTML = rows.map(r=>{
+      const gs = grRows.filter(g=>g.student_id===r.id && Number(g.max_score)>0);
+      const gpct = gs.length? Math.round(gs.reduce((a,g)=>a+(Number(g.score)/Number(g.max_score)),0)/gs.length*100) : null;
+      const glast = gs.length? gs.slice().sort((a,b)=>String(b.graded_at||'').localeCompare(String(a.graded_at||'')))[0] : null;
+      const gtxt = gpct==null ? 'مفيش درجات' : ('متوسط الدرجات '+gpct+'%'+(glast?(' • آخر درجة '+arDig(glast.score)+' من '+arDig(glast.max_score)):''));
+      return `<div class="entry"><div><b>${esc(r.name)}</b><small>${r.cls} حصة • حضور ${r.pct==null?'—':r.pct+'%'} (${r.present} حاضر / ${r.absent} غايب) • ${gtxt} • آخر نشاط: ${r.last?day(r.last):'—'}</small></div><span class="tag ${r.pct==null?'':(r.pct>=70?'ok':'warn')}">${r.pct==null?'لسه':r.pct+'%'}</span></div>`;
+    }).join('') || '<p class="muted">مفيش طلاب لسه.</p>';
   };
   drawStuRep();
   if(el('stusort')) el('stusort').addEventListener('change', drawStuRep);
